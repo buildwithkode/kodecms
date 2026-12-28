@@ -14,7 +14,7 @@
     "access": "public"
   },
   "author": "BuildWithKode <https://buildwithkode.com>",
-  "homepage": "https://nodepress.buildwithkode.com",
+  "homepage": "https://kodecms.buildwithkode.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/buildwithkode/kodecms.git",

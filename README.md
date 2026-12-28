@@ -16,7 +16,7 @@ anyone on your team can do it, on your own server, with nothing to pay per reque
 [![Tests](https://img.shields.io/badge/e2e%20tests-173%20passing-brightgreen)](#)
 <!-- Ko-fi hidden for now: [![Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/buildwithkode) -->
 
-**[nodepress.buildwithkode.com](https://nodepress.buildwithkode.com)**
+**[kodecms.buildwithkode.com](https://kodecms.buildwithkode.com)**
 
 </div>
 
@@ -699,7 +699,7 @@ KodeCMS is open source and contributions are welcome.
 
 ## Cloud version *(coming soon)*
 
-1-click deploy at [nodepress.buildwithkode.com](https://nodepress.buildwithkode.com) — $?/mo per project. No Docker, no server management, automated backups included.
+1-click deploy at [kodecms.buildwithkode.com](https://kodecms.buildwithkode.com) — $?/mo per project. No Docker, no server management, automated backups included.
 
 ---
 

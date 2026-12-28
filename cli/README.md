@@ -1,6 +1,6 @@
 # create-kodecms-app
 
-Scaffold a self-hosted [KodeCMS](https://nodepress.buildwithkode.com) headless CMS in one command.
+Scaffold a self-hosted [KodeCMS](https://kodecms.buildwithkode.com) headless CMS in one command.
 
 ```bash
 # Local PostgreSQL (default)
@@ -152,7 +152,7 @@ That's it — KodeCMS is running!
 ## Links
 
 - Full docs: [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/)
-- Website: [nodepress.buildwithkode.com](https://nodepress.buildwithkode.com)
+- Website: [kodecms.buildwithkode.com](https://kodecms.buildwithkode.com)
 - GitHub: [github.com/buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)
 - Issues: [github.com/buildwithkode/kodecms/issues](https://github.com/buildwithkode/kodecms/issues)
 

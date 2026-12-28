@@ -6,7 +6,7 @@ export const WordCountManifest: PluginManifest = {
   version: '1.2.0',
   description: 'Calculates word metrics and estimated reading time on content entries before saving.',
   author: 'BuildWithKode',
-  homepage: 'https://nodepress.buildwithkode.com',
+  homepage: 'https://kodecms.buildwithkode.com',
   category: 'content',
   icon: 'FileText',
   permissions: ['entries:read', 'entries:write'],

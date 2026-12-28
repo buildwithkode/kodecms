@@ -6,7 +6,7 @@ export const SeoAnalyzerManifest: PluginManifest = {
   version: '1.0.0',
   description: 'Analyzes title & meta description snippet lengths, computes SEO quality scores, and provides actionable optimization feedback.',
   author: 'BuildWithKode',
-  homepage: 'https://nodepress.buildwithkode.com',
+  homepage: 'https://kodecms.buildwithkode.com',
   category: 'seo',
   icon: 'Search',
   permissions: ['entries:read', 'entries:write'],
