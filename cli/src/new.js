@@ -319,6 +319,6 @@ module.exports = async function createProject(name, opts = {}) {
   log(`  ${c.cyan}Health check:${c.reset} ${api}/health`);
   log('');
   log(`  ${c.dim}Upgrade later:${c.reset} npx create-kodecms-app upgrade`);
-  log(`  ${c.dim}Docs: https://nodepress-docs.vercel.app${c.reset}`);
+  log(`  ${c.dim}Docs: https://kodecms-docs.buildwithkode.com${c.reset}`);
   log('');
 };

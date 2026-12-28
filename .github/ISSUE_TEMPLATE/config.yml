@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/buildwithkode/kodecms/discussions/categories/ideas
     about: Suggestions and feedback, to talk through before they become a feature request.
   - name: 📚 Documentation
-    url: https://nodepress-docs.vercel.app
+    url: https://kodecms-docs.buildwithkode.com
     about: Guides for installing, modelling content, the API and deploying.

@@ -362,7 +362,7 @@ Path-traversal is blocked: deletes reject filenames containing `/`, `\`, or `..`
 
 ## Documentation maintenance
 
-**The docs site** is `docs/` — an Astro Starlight site (Markdown pages in `docs/src/content/docs/<section>/`, sidebar in `docs/astro.config.mjs`, deployed by Vercel to https://nodepress-docs.vercel.app (project Root Directory `docs`, builds on push to `main`); `cd docs && npm run dev` / `npm run build`). It is not a workspace and has its own lockfile. `<!-- screenshot: … -->` comments mark where screenshots will go. Check examples against the code — the server expects `options.subFields` / `options.layouts`, and image fields store `{ url, alt }`.
+**The docs site** is `docs/` — an Astro Starlight site (Markdown pages in `docs/src/content/docs/<section>/`, sidebar in `docs/astro.config.mjs`, deployed by Vercel to https://kodecms-docs.buildwithkode.com (project Root Directory `docs`, builds on push to `main`); `cd docs && npm run dev` / `npm run build`). It is not a workspace and has its own lockfile. `<!-- screenshot: … -->` comments mark where screenshots will go. Check examples against the code — the server expects `options.subFields` / `options.layouts`, and image fields store `{ url, alt }`.
 
 The in-app page `frontend/app/(docs)/docs/page.tsx` (`/docs`) only shows the install's own endpoints (live, from `GET /api/content-types`), a short quick reference and links to every docs-site page (`TOPICS` — keep it in step with the docs sidebar when pages are added or renamed).
 

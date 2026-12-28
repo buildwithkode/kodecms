@@ -3,7 +3,7 @@
 NestJS + PostgreSQL + Prisma — REST, GraphQL, and WebSocket API for the KodeCMS headless CMS.
 
 > **New to KodeCMS?** Use the CLI instead: `npx create-kodecms-app my-project`
-> Full setup guide: [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/)
+> Full setup guide: [kodecms-docs.buildwithkode.com](https://kodecms-docs.buildwithkode.com/)
 
 ---
 

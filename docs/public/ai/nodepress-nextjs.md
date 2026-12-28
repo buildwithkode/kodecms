@@ -1,6 +1,6 @@
 # KodeCMS integration guide for Next.js
 
-> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a Next.js project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the project to a KodeCMS CMS. Source: https://nodepress-docs.vercel.app/apis/ai-agents/
+> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a Next.js project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the project to a KodeCMS CMS. Source: https://kodecms-docs.buildwithkode.com/apis/ai-agents/
 
 **Scope:** Next.js App Router (13.4+, including 15 and 16). For the Pages Router, the same API applies: fetch in `getStaticProps`/`getServerSideProps` and use `res.revalidate()` in the webhook route.
 

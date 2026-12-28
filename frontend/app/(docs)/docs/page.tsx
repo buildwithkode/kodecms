@@ -10,7 +10,7 @@ import { Copy, Check, BookOpen, Zap, ExternalLink, Globe, Loader2 } from 'lucide
 import { cn } from '@/lib/utils';
 import api from '@/lib/axios';
 
-const DOCS_URL = 'https://nodepress-docs.vercel.app';
+const DOCS_URL = 'https://kodecms-docs.buildwithkode.com';
 
 interface ContentType { id: number; name: string; allowedMethods: string[] | null }
 

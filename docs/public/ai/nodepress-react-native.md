@@ -1,6 +1,6 @@
 # KodeCMS integration guide for React Native (Expo and bare React Native)
 
-> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a React Native project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the app to a KodeCMS CMS. Source: https://nodepress-docs.vercel.app/apis/ai-agents/
+> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a React Native project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the app to a KodeCMS CMS. Source: https://kodecms-docs.buildwithkode.com/apis/ai-agents/
 
 **Scope:** Expo (SDK 50+, Expo Router or React Navigation) and bare React Native 0.73+. An app bundle can be unpacked by anyone, so **no secrets** can live in it.
 

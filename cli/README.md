@@ -151,7 +151,7 @@ That's it — KodeCMS is running!
 
 ## Links
 
-- Full docs: [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/)
+- Full docs: [kodecms-docs.buildwithkode.com](https://kodecms-docs.buildwithkode.com/)
 - Website: [kodecms.buildwithkode.com](https://kodecms.buildwithkode.com)
 - GitHub: [github.com/buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)
 - Issues: [github.com/buildwithkode/kodecms/issues](https://github.com/buildwithkode/kodecms/issues)

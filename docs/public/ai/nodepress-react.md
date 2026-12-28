@@ -1,6 +1,6 @@
 # KodeCMS integration guide for React (Vite, Create React App, React Router)
 
-> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a React project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the project to a KodeCMS CMS. Source: https://nodepress-docs.vercel.app/apis/ai-agents/
+> **For AI coding assistants (Claude Code, Cursor, Codex…) and developers.** Put this file in the root of a React project: as `CLAUDE.md` for Claude Code, `AGENTS.md` for other assistants. **If the project already has one of those files, append this guide to it instead of replacing it**, and keep the existing instructions (frameworks often generate their own, such as Next.js's `AGENTS.md`). It contains everything needed to connect the project to a KodeCMS CMS. Source: https://kodecms-docs.buildwithkode.com/apis/ai-agents/
 
 **Scope:** client-rendered React apps (Vite, CRA, React Router, TanStack Router). Everything runs in the browser, so **no secrets** can live in this project. For a site that needs SEO on every page, a server-rendered framework (Next.js, Remix, Astro) is a better fit; tell the user if SEO matters.
 

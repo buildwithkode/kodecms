@@ -56,7 +56,7 @@ curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/buildwithkode/kodecms)
 
-**Putting it live for a client?** The [deploy guides](https://nodepress-docs.vercel.app/deployment/deploy/) walk through it step by step: your own server (DigitalOcean, Hetzner, Lightsail…) [with Docker](https://nodepress-docs.vercel.app/deployment/deploy-vps/) or [without Docker](https://nodepress-docs.vercel.app/deployment/deploy-vps-node/), [Railway or DigitalOcean App Platform](https://nodepress-docs.vercel.app/deployment/deploy-platforms/), and a go-live checklist. Shared hosting (cPanel) can't run KodeCMS.
+**Putting it live for a client?** The [deploy guides](https://kodecms-docs.buildwithkode.com/deployment/deploy/) walk through it step by step: your own server (DigitalOcean, Hetzner, Lightsail…) [with Docker](https://kodecms-docs.buildwithkode.com/deployment/deploy-vps/) or [without Docker](https://kodecms-docs.buildwithkode.com/deployment/deploy-vps-node/), [Railway or DigitalOcean App Platform](https://kodecms-docs.buildwithkode.com/deployment/deploy-platforms/), and a go-live checklist. Shared hosting (cPanel) can't run KodeCMS.
 
 **From your frontend:** `npm install @kodecms/client` — see [the client README](https://github.com/buildwithkode/kodecms/blob/main/client/README.md). **From AI assistants:** `npx create-kodecms-app mcp` (MCP server).
 
@@ -688,7 +688,7 @@ KodeCMS is open source and contributions are welcome.
 
 ## Links
 
-- **Documentation:** [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/), or `/docs` in your running admin panel
+- **Documentation:** [kodecms-docs.buildwithkode.com](https://kodecms-docs.buildwithkode.com/), or `/docs` in your running admin panel
 - **npm package:** [npmjs.com/package/create-kodecms-app](https://www.npmjs.com/package/create-kodecms-app)
 - **GitHub:** [github.com/buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)
 - **Issues:** [github.com/buildwithkode/kodecms/issues](https://github.com/buildwithkode/kodecms/issues)
