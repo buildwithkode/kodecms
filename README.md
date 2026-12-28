@@ -2,10 +2,12 @@
 
 <h1>⚡ KodeCMS</h1>
 
-<p><strong>The self-hosted headless CMS that's actually easy to run.</strong><br/>
-Open source · Free forever · Production ready in 10 minutes</p>
+<p><strong>Create a backend in minutes. No code. No AI tokens.</strong></p>
 
-<p>Anyone on your team can create a content API in minutes — no backend code needed.</p>
+<p>Click together your content types and get a ready REST and GraphQL API —<br/>
+anyone on your team can do it, on your own server, with nothing to pay per request.</p>
+
+<p>Open source · Free forever · Production ready in 10 minutes</p>
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 [![npm](https://img.shields.io/npm/v/create-kodecms-app)](https://www.npmjs.com/package/create-kodecms-app)
@@ -18,7 +20,7 @@ Open source · Free forever · Production ready in 10 minutes</p>
 
 </div>
 
-https://github.com/user-attachments/assets/fdaefcff-d976-428b-8f0c-f41925cdf000
+https://github.com/user-attachments/assets/56aecc1d-46de-4740-a8ef-84f345b15438
 
 ---
 
