@@ -59,5 +59,5 @@ The built-in help and some generated files say `npx kodecms …`. The package on
 | `KODECMS_TOKEN` | `schema:*`, `site:*` | An API key with `all` access to every content type, or an admin JWT |
 | `KODECMS_API_KEY` | `mcp`, `schema:*` | API key for the MCP server's writes. `schema:*` uses it when `KODECMS_TOKEN` is unset |
 | `KODECMS_PLUGIN_KEY` | `plugin pack` | Path to the signing key, instead of `--key` |
-| `KODECMS_REPO` | create | Git URL (or local path) of the KodeCMS repository to clone instead of `https://github.com/buildwithkode/nodepress.git`, for a fork or for testing. The project records it, so later upgrades use it too |
+| `KODECMS_REPO` | create | Git URL (or local path) of the KodeCMS repository to clone instead of `https://github.com/buildwithkode/kodecms.git`, for a fork or for testing. The project records it, so later upgrades use it too |
 | `NO_COLOR` | `schema:*`, `site:*` | Turns off colored output |

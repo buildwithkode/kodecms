@@ -4,7 +4,7 @@
   "description": "Renamed: this package now lives at @kodecms/client. It re-exports it so existing imports keep working.",
   "license": "MIT",
   "author": "BuildWithKode <https://buildwithkode.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/buildwithkode/nodepress.git", "directory": "compat/nodepress-cms-client" },
+  "repository": { "type": "git", "url": "git+https://github.com/buildwithkode/kodecms.git", "directory": "compat/nodepress-cms-client" },
   "main": "./index.js",
   "types": "./index.d.ts",
   "exports": {

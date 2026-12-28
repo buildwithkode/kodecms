@@ -195,7 +195,7 @@ module.exports = function upgrade(args) {
   log(`    3. cd backend && npx prisma migrate deploy && cd ..`);
   log(`    4. Restart, check the admin, then commit:  git add -A && git commit -m "Upgrade KodeCMS to ${toTagName}"`);
   log(`    ${c.dim}Undo instead: git reset --hard && git clean -fd${c.reset}`);
-  log(`    ${c.dim}What changed: https://github.com/buildwithkode/nodepress/blob/${toTagName}/CHANGELOG.md${c.reset}`);
+  log(`    ${c.dim}What changed: https://github.com/buildwithkode/kodecms/blob/${toTagName}/CHANGELOG.md${c.reset}`);
   log('');
 
   function report() {

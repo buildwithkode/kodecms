@@ -21,7 +21,7 @@ Using Supabase or Neon instead? Create a project and copy its connection string 
 
 ## 2. Upload KodeCMS
 
-1. Download `nodepress-linux-x64.zip` from the [Releases page](https://github.com/buildwithkode/nodepress/releases/latest).
+1. Download `nodepress-linux-x64.zip` from the [Releases page](https://github.com/buildwithkode/kodecms/releases/latest).
 2. In cPanel's **File Manager**, open your home folder (the one that holds `public_html`, not `public_html` itself), **Upload** the zip, then select it and **Extract**.
 3. Delete the zip. You now have a `nodepress` folder in your home folder.
 
@@ -62,7 +62,7 @@ The settings are in `nodepress-data/.env`. It holds `JWT_SECRET`, which signs lo
 
 ## Updating
 
-Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/nodepress/blob/main/UPGRADING.md) and back up the database first (cPanel's **Backup** page, or your database provider's).
+Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/kodecms/blob/main/UPGRADING.md) and back up the database first (cPanel's **Backup** page, or your database provider's).
 
 1. In **Setup Node.js App**, **Stop** the app.
 2. In File Manager, rename the `nodepress` folder to `nodepress-old`.

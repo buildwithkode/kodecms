@@ -114,7 +114,7 @@ Records the release the project is on and the paths `upgrade` must leave alone. 
 {
   "version": "1.7.0",
   "ref": "v1.7.0",
-  "repository": "https://github.com/buildwithkode/nodepress.git",
+  "repository": "https://github.com/buildwithkode/kodecms.git",
   "skip": ["CLAUDE.md", "cli", "docs", "package.json", "…"]
 }
 ```

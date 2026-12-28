@@ -12,7 +12,7 @@ The server zip is KodeCMS ready to run: the API and the admin already built, eve
 | `nodepress-linux-x64.zip` | Most servers (Intel and AMD) |
 | `nodepress-linux-arm64.zip` | ARM servers: AWS Graviton, Hetzner CAX, Oracle Ampere |
 
-Both are on the [Releases page](https://github.com/buildwithkode/nodepress/releases/latest), with a `.sha256` checksum next to each.
+Both are on the [Releases page](https://github.com/buildwithkode/kodecms/releases/latest), with a `.sha256` checksum next to each.
 
 **What the server needs**
 
@@ -55,7 +55,7 @@ KodeCMS runs as its own user, not as `root`:
 ```bash
 useradd --system --create-home --home-dir /srv/nodepress --shell /bin/bash nodepress
 cd /srv/nodepress
-curl -fLO https://github.com/buildwithkode/nodepress/releases/latest/download/nodepress-linux-x64.zip
+curl -fLO https://github.com/buildwithkode/kodecms/releases/latest/download/nodepress-linux-x64.zip
 unzip -q nodepress-linux-x64.zip && rm nodepress-linux-x64.zip
 chown -R nodepress:nodepress /srv/nodepress
 ```
@@ -147,11 +147,11 @@ Set them in the service (`Environment=PORT=3100` under `[Service]`), not in `.en
 
 ## Updating
 
-Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/nodepress/blob/main/UPGRADING.md) and make a backup (below). Then replace the app folder:
+Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/kodecms/blob/main/UPGRADING.md) and make a backup (below). Then replace the app folder:
 
 ```bash
 cd /srv/nodepress
-curl -fLO https://github.com/buildwithkode/nodepress/releases/latest/download/nodepress-linux-x64.zip
+curl -fLO https://github.com/buildwithkode/kodecms/releases/latest/download/nodepress-linux-x64.zip
 systemctl stop nodepress
 mv nodepress nodepress-old
 unzip -q nodepress-linux-x64.zip && rm nodepress-linux-x64.zip

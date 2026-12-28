@@ -5,7 +5,7 @@ sidebar:
   order: 9
 ---
 
-Upgrading a live site is the same few steps every time: back up, get the new code, install, migrate, build and restart. Before you start, read the notes for every version between yours and the target in [UPGRADING.md](https://github.com/buildwithkode/nodepress/blob/main/UPGRADING.md). Anything that needs action from you is listed there under **Action required**.
+Upgrading a live site is the same few steps every time: back up, get the new code, install, migrate, build and restart. Before you start, read the notes for every version between yours and the target in [UPGRADING.md](https://github.com/buildwithkode/kodecms/blob/main/UPGRADING.md). Anything that needs action from you is listed there under **Action required**.
 
 ## What KodeCMS promises
 

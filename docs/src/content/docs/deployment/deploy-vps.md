@@ -95,7 +95,7 @@ ufw allow OpenSSH && ufw allow 80 && ufw allow 443
 Replace the domain and email, then run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh \
+curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh \
   | DOMAIN=cms.example.com ACME_EMAIL=you@example.com bash
 ```
 
@@ -169,7 +169,7 @@ Download `secrets.tar.gz` (for example with `scp root@203.0.113.10:/root/nodepre
 Connect to the server and run the same install command again from the same folder (the domain is remembered, so it can be left out):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh | bash
 ```
 
 It downloads the newest release and restarts; database changes are applied automatically. Your content, uploads and settings stay as they are. See [Upgrading](/deployment/upgrading/) before a major version.

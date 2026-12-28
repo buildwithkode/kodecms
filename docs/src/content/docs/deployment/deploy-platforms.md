@@ -7,7 +7,7 @@ sidebar:
 
 On a platform you don't manage a server: you connect your GitHub repository and the platform builds and runs KodeCMS for you. Every platform follows the same shape, so read [the shape](#the-shape-every-platform-uses) once, then follow the steps for yours.
 
-**Before you start** you need your KodeCMS project in a GitHub repository (push the one `npx create-kodecms-app` made, or fork [buildwithkode/nodepress](https://github.com/buildwithkode/nodepress)), and [outside storage](/deployment/storage/) for uploads unless your plan has a persistent disk. See [what you need](/deployment/deploy/#what-you-need).
+**Before you start** you need your KodeCMS project in a GitHub repository (push the one `npx create-kodecms-app` made, or fork [buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)), and [outside storage](/deployment/storage/) for uploads unless your plan has a persistent disk. See [what you need](/deployment/deploy/#what-you-need).
 
 ## The shape every platform uses
 

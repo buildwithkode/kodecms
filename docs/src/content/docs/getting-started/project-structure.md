@@ -54,7 +54,7 @@ When you do change code, these are the usual places:
 
 | You want to… | Change |
 |---|---|
-| Add server behaviour (hooks, routes, integrations) | a [plugin](https://github.com/buildwithkode/nodepress/tree/main/backend/src/plugins) in `backend/src/plugins/` |
+| Add server behaviour (hooks, routes, integrations) | a [plugin](https://github.com/buildwithkode/kodecms/tree/main/backend/src/plugins) in `backend/src/plugins/` |
 | Change the admin UI | `frontend/app/` and `frontend/components/` |
 | Change the database schema | `backend/prisma/schema.prisma`, then `npm run migrate` to create a migration |
 

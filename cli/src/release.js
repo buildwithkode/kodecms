@@ -9,7 +9,7 @@ const path = require('path');
 
 // NODEPRESS_REPO points both commands at another clone (a fork, or a local
 // path when testing).
-const REPO_URL = process.env.NODEPRESS_REPO || 'https://github.com/buildwithkode/nodepress.git';
+const REPO_URL = process.env.NODEPRESS_REPO || 'https://github.com/buildwithkode/kodecms.git';
 
 /** Records the release a project is on — written by the scaffold, updated by `upgrade`. */
 const PROJECT_FILE = 'nodepress.json';

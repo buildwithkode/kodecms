@@ -17,7 +17,7 @@
   "homepage": "https://nodepress.buildwithkode.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/buildwithkode/nodepress.git",
+    "url": "git+https://github.com/buildwithkode/kodecms.git",
     "directory": "client"
   },
   "main": "./dist/cjs/index.js",

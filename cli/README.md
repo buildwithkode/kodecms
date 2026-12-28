@@ -153,11 +153,11 @@ That's it — KodeCMS is running!
 
 - Full docs: [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/)
 - Website: [nodepress.buildwithkode.com](https://nodepress.buildwithkode.com)
-- GitHub: [github.com/buildwithkode/nodepress](https://github.com/buildwithkode/nodepress)
-- Issues: [github.com/buildwithkode/nodepress/issues](https://github.com/buildwithkode/nodepress/issues)
+- GitHub: [github.com/buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)
+- Issues: [github.com/buildwithkode/kodecms/issues](https://github.com/buildwithkode/kodecms/issues)
 
 ## License
 
 Copyright (c) 2026-present BuildWithKode.
 
-KodeCMS is open source software licensed under the **[MIT License](https://github.com/buildwithkode/nodepress/blob/main/LICENSE)**. You are free to use, modify, and distribute it.
+KodeCMS is open source software licensed under the **[MIT License](https://github.com/buildwithkode/kodecms/blob/main/LICENSE)**. You are free to use, modify, and distribute it.

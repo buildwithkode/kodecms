@@ -6,8 +6,8 @@ Thank you for considering a contribution! KodeCMS is open source and community c
 
 ## Ways to contribute
 
-- **Report a bug** — [Open a bug report](https://github.com/buildwithkode/nodepress/issues/new?template=bug_report.md)
-- **Request a feature** — [Open a feature request](https://github.com/buildwithkode/nodepress/issues/new?template=feature_request.md)
+- **Report a bug** — [Open a bug report](https://github.com/buildwithkode/kodecms/issues/new?template=bug_report.md)
+- **Request a feature** — [Open a feature request](https://github.com/buildwithkode/kodecms/issues/new?template=feature_request.md)
 - **Fix a bug** — pick any issue labelled `good first issue` or `bug`
 - **Write docs** — improve the `/docs` page or this repo's markdown files
 - **Submit a PR** — see the workflow below
@@ -126,4 +126,4 @@ chore: bump sharp to 0.33
 
 ## Questions?
 
-Open a [GitHub Discussion](https://github.com/buildwithkode/nodepress/discussions) or file an issue.
+Open a [GitHub Discussion](https://github.com/buildwithkode/kodecms/discussions) or file an issue.

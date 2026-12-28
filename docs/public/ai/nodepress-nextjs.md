@@ -653,7 +653,7 @@ export async function GET(request: Request) {
 - Add `app/api/disable-draft/route.ts` that calls `(await draftMode()).disable()` and redirects home.
 - For as-you-type updates, render the entry in a client component and use `onPreviewUpdate(cb, { adminOrigin: process.env.NEXT_PUBLIC_NODEPRESS_ADMIN_URL })` and `enableClickToEdit({ adminOrigin })` from `@kodecms/client/preview`; add `data-np-field="<field key>"` to rendered elements. Sanitize HTML from `update.data` in the browser.
 - Don't send `X-Frame-Options: DENY`; if a CSP sets `frame-ancestors`, include the admin origin.
-- A complete working example: `starters/nextjs` in https://github.com/buildwithkode/nodepress.
+- A complete working example: `starters/nextjs` in https://github.com/buildwithkode/kodecms.
 
 ## N9. Sitemap
 

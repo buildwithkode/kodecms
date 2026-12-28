@@ -56,7 +56,7 @@ Pages built from sections, each at its own address: the same `page` type as the 
 
 Sample content: a Home page and an About page.
 
-The type's URL pattern is `/{slug}`, so the editor's **Page URL** and ↗ open `<Website address>/<slug>`. The [Next.js starter](https://github.com/buildwithkode/nodepress/tree/main/starters/nextjs) draws every published page at `/<slug>` (`home` at `/`) by looking each section up by its layout, so a page you create or **Duplicate** shows on the site as soon as you publish it — no code change. To add a section type, add a layout to the page type and a component in the starter's `components/Sections.tsx`.
+The type's URL pattern is `/{slug}`, so the editor's **Page URL** and ↗ open `<Website address>/<slug>`. The [Next.js starter](https://github.com/buildwithkode/kodecms/tree/main/starters/nextjs) draws every published page at `/<slug>` (`home` at `/`) by looking each section up by its layout, so a page you create or **Duplicate** shows on the site as soon as you publish it — no code change. To add a section type, add a layout to the page type and a component in the starter's `components/Sections.tsx`.
 
 If your site has fixed pages of its own besides these (`/blog`, `/contact`), list their slugs under [Reserved slugs](/content/seo/#reserved-slugs) so nobody creates a page that can't show.
 

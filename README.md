@@ -49,14 +49,14 @@ Open `http://localhost:5173` → fill in a form → you have a working CMS with 
 **On a server** (Linux + Docker), one line — with automatic HTTPS when you pass a domain:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh | DOMAIN=cms.example.com bash
+curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh | DOMAIN=cms.example.com bash
 ```
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/buildwithkode/nodepress)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/buildwithkode/kodecms)
 
 **Putting it live for a client?** The [deploy guides](https://nodepress-docs.vercel.app/deployment/deploy/) walk through it step by step: your own server (DigitalOcean, Hetzner, Lightsail…) [with Docker](https://nodepress-docs.vercel.app/deployment/deploy-vps/) or [without Docker](https://nodepress-docs.vercel.app/deployment/deploy-vps-node/), [Railway or DigitalOcean App Platform](https://nodepress-docs.vercel.app/deployment/deploy-platforms/), and a go-live checklist. Shared hosting (cPanel) can't run KodeCMS.
 
-**From your frontend:** `npm install @kodecms/client` — see [the client README](https://github.com/buildwithkode/nodepress/blob/main/client/README.md). **From AI assistants:** `npx create-kodecms-app mcp` (MCP server).
+**From your frontend:** `npm install @kodecms/client` — see [the client README](https://github.com/buildwithkode/kodecms/blob/main/client/README.md). **From AI assistants:** `npx create-kodecms-app mcp` (MCP server).
 
 ---
 
@@ -91,7 +91,7 @@ curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/script
 |---|---|
 | **TypeScript Codegen** | Run `npx kodecms generate:types` to generate 100% type-safe TypeScript interfaces |
 | **`@kodecms/client`** | Typed, dependency-free JS/TS client — lists, entries, GraphQL, forms, image URLs, live preview |
-| **Starter sites** | Next.js, Astro and Nuxt starters in [the KodeCMS repo](https://github.com/buildwithkode/nodepress/tree/main/starters) |
+| **Starter sites** | Next.js, Astro and Nuxt starters in [the KodeCMS repo](https://github.com/buildwithkode/kodecms/tree/main/starters) |
 | **OpenAPI 3.1** | `/api/openapi.json` describes your own content types — generate clients with any OpenAPI tool |
 | **Schema as code** | `schema:pull` / `schema:diff` / `schema:push` keep the content model in git and check it in CI |
 | **MCP server** | Let AI assistants read your content and create drafts (`create-kodecms-app mcp`) |
@@ -282,7 +282,7 @@ npx create-kodecms-app my-project --docker --sentry   # both
 ### Option C — Clone from GitHub
 
 ```bash
-git clone https://github.com/buildwithkode/nodepress.git
+git clone https://github.com/buildwithkode/kodecms.git
 cd nodepress
 
 # Configure environment
@@ -329,7 +329,7 @@ curl -fsSL https://get.docker.com | sh
 ### Step 3 — Clone and configure
 
 ```bash
-git clone https://github.com/buildwithkode/nodepress.git
+git clone https://github.com/buildwithkode/kodecms.git
 cd nodepress
 ```
 
@@ -679,8 +679,8 @@ Browser cached an old response with stale security headers. Open an **Incognito 
 KodeCMS is open source and contributions are welcome.
 
 - [Contributing guide](./CONTRIBUTING.md) — local setup, code style, PR checklist
-- [Bug reports](https://github.com/buildwithkode/nodepress/issues/new?template=bug_report.md)
-- [Feature requests](https://github.com/buildwithkode/nodepress/issues/new?template=feature_request.md)
+- [Bug reports](https://github.com/buildwithkode/kodecms/issues/new?template=bug_report.md)
+- [Feature requests](https://github.com/buildwithkode/kodecms/issues/new?template=feature_request.md)
 
 ---
 
@@ -688,8 +688,8 @@ KodeCMS is open source and contributions are welcome.
 
 - **Documentation:** [nodepress-docs.vercel.app](https://nodepress-docs.vercel.app/), or `/docs` in your running admin panel
 - **npm package:** [npmjs.com/package/create-kodecms-app](https://www.npmjs.com/package/create-kodecms-app)
-- **GitHub:** [github.com/buildwithkode/nodepress](https://github.com/buildwithkode/nodepress)
-- **Issues:** [github.com/buildwithkode/nodepress/issues](https://github.com/buildwithkode/nodepress/issues)
+- **GitHub:** [github.com/buildwithkode/kodecms](https://github.com/buildwithkode/kodecms)
+- **Issues:** [github.com/buildwithkode/kodecms/issues](https://github.com/buildwithkode/kodecms/issues)
 - **Changelog:** [CHANGELOG.md](./CHANGELOG.md)
 <!-- Ko-fi hidden for now: - **Support:** [ko-fi.com/buildwithkode](https://ko-fi.com/buildwithkode) -->
 

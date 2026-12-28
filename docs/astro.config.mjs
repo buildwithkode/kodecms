@@ -11,8 +11,8 @@ export default defineConfig({
       title: 'KodeCMS',
       description: 'The open-source, self-hosted headless CMS built on NestJS, Next.js and PostgreSQL.',
       favicon: '/favicon.ico',
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/buildwithkode/nodepress' }],
-      editLink: { baseUrl: 'https://github.com/buildwithkode/nodepress/edit/main/docs/' },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/buildwithkode/kodecms' }],
+      editLink: { baseUrl: 'https://github.com/buildwithkode/kodecms/edit/main/docs/' },
       lastUpdated: true,
       // Fails the build on a broken internal link or #anchor.
       // Click a screenshot to see it full size.
@@ -40,7 +40,7 @@ export default defineConfig({
           label: 'Reference',
           items: [
             { autogenerate: { directory: 'reference' } },
-            { label: 'Changelog', link: 'https://github.com/buildwithkode/nodepress/blob/main/CHANGELOG.md', attrs: { target: '_blank' } },
+            { label: 'Changelog', link: 'https://github.com/buildwithkode/kodecms/blob/main/CHANGELOG.md', attrs: { target: '_blank' } },
           ],
         },
       ],

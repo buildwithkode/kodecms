@@ -7,7 +7,7 @@ sidebar:
 
 KodeCMS is headless: it stores and serves your content, and your website is a separate app. The starters are three small blogs, one per framework, that read a content type through the [JavaScript client](/apis/js-client/). Copy one to get a working site, then change it to fit your content.
 
-They live in the `starters/` folder of the [KodeCMS repository](https://github.com/buildwithkode/nodepress/tree/main/starters).
+They live in the `starters/` folder of the [KodeCMS repository](https://github.com/buildwithkode/kodecms/tree/main/starters).
 
 | Starter | Framework | Rendering | Extras |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Each starter has:
 Copy the starter out of the repository, point it at your KodeCMS backend and run it:
 
 ```bash
-git clone --depth 1 https://github.com/buildwithkode/nodepress.git
+git clone --depth 1 https://github.com/buildwithkode/kodecms.git
 cp -R nodepress/starters/nextjs my-site
 cd my-site
 cp .env.example .env        # Next.js: .env.local

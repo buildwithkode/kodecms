@@ -22,13 +22,13 @@ KodeCMS is two Node.js programs: the API (`backend/`, NestJS) and the admin pane
 On a Linux server with Docker and Docker Compose v2, this downloads KodeCMS, writes `.env`, pulls the [ready-made images](/deployment/docker/#ready-made-images) for the release and starts the Docker stack:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh | bash
 ```
 
 With `DOMAIN`, it also adds Caddy, which gets a Let's Encrypt certificate (this needs Docker Compose v2.24 or newer, and the domain's DNS must point at the server):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh \
+curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh \
   | DOMAIN=cms.example.com ACME_EMAIL=you@example.com bash
 ```
 

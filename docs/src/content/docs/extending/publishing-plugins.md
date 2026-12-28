@@ -167,4 +167,4 @@ Every new release needs a new `downloadUrl` (or new file at the same URL) **and*
 
 ### Listing a plugin in the default directory
 
-To have your plugin listed in KodeCMS's default directory, add an entry to `plugins-registry.json` in the [KodeCMS repository](https://github.com/buildwithkode/nodepress) through a pull request.
+To have your plugin listed in KodeCMS's default directory, add an entry to `plugins-registry.json` in the [KodeCMS repository](https://github.com/buildwithkode/kodecms) through a pull request.

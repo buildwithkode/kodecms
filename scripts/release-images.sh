@@ -93,7 +93,7 @@ for s in backend frontend; do
   say "Building and pushing nodepress-$s ($PLATFORMS): ${TAGS[*]}"
   docker buildx build --builder "$BUILDER" --platform "$PLATFORMS" --push \
     --provenance=mode=max --sbom=true \
-    --label "org.opencontainers.image.source=https://github.com/buildwithkode/nodepress" \
+    --label "org.opencontainers.image.source=https://github.com/buildwithkode/kodecms" \
     --label "org.opencontainers.image.version=$VERSION" \
     --label "org.opencontainers.image.licenses=MIT" \
     "${args[@]}" "./$s"

@@ -78,7 +78,7 @@ sudo -iu nodepress
 Your prompt now shows `nodepress@…`. Download the newest release:
 
 ```bash
-git clone https://github.com/buildwithkode/nodepress.git app
+git clone https://github.com/buildwithkode/kodecms.git app
 cd app
 git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
 ```
@@ -219,7 +219,7 @@ Also copy `/srv/nodepress/app/backend/.env` and the `uploads` folder somewhere s
 
 ## Updating
 
-Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/nodepress/blob/main/UPGRADING.md) first, and back up the database. Then:
+Read the notes for the new version in [UPGRADING.md](https://github.com/buildwithkode/kodecms/blob/main/UPGRADING.md) first, and back up the database. Then:
 
 ```bash
 sudo -iu nodepress

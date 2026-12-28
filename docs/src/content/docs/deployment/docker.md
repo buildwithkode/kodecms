@@ -39,14 +39,14 @@ Releases built by GitHub Actions are signed with [Sigstore](https://www.sigstore
 
 ```bash
 cosign verify ghcr.io/buildwithkode/nodepress-backend:1.10.0 \
-  --certificate-identity-regexp '^https://github.com/buildwithkode/nodepress/' \
+  --certificate-identity-regexp '^https://github.com/buildwithkode/kodecms/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 The ready-made images contain stock KodeCMS only. Build your own when you've changed the code or added bundled plugins (plugins uploaded in the admin work with both). The admin's error reporting to Sentry (`NEXT_PUBLIC_SENTRY_DSN`) is fixed when the admin is built, so it also needs your own build; the API's `SENTRY_DSN` works with either.
 
 :::caution[Projects created with create-kodecms-app]
-`--docker` keeps the Compose files and `nginx/`, but a scaffolded project has no `scripts/` folder, and the Compose files mount files from it: `docker-compose.yml` needs `scripts/docker-secrets-init.sh`, and the backup service in `docker-compose.prod.yml` needs `scripts/backup.sh` and `scripts/backup-crontab`. Copy them from the [KodeCMS repository](https://github.com/buildwithkode/nodepress/tree/main/scripts) before the first `up`.
+`--docker` keeps the Compose files and `nginx/`, but a scaffolded project has no `scripts/` folder, and the Compose files mount files from it: `docker-compose.yml` needs `scripts/docker-secrets-init.sh`, and the backup service in `docker-compose.prod.yml` needs `scripts/backup.sh` and `scripts/backup-crontab`. Copy them from the [KodeCMS repository](https://github.com/buildwithkode/kodecms/tree/main/scripts) before the first `up`.
 
 A project has its own code, so build its images (`up -d --build`) rather than pulling the ready-made ones. New projects name their images `localhost/<project>/…` in `.env` (`KODECMS_IMAGE_PREFIX`, `KODECMS_VERSION=local`), so a stray `docker compose pull` can't replace them. In a project created before that, add those two lines to `.env` yourself.
 :::

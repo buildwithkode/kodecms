@@ -1,6 +1,6 @@
 # @kodecms/client
 
-A small, typed client for the [KodeCMS](https://github.com/buildwithkode/nodepress) public API. No dependencies — it only needs `fetch` (Node 18+, browsers, Deno, Bun, edge runtimes).
+A small, typed client for the [KodeCMS](https://github.com/buildwithkode/kodecms) public API. No dependencies — it only needs `fetch` (Node 18+, browsers, Deno, Bun, edge runtimes).
 
 ```bash
 npm install @kodecms/client

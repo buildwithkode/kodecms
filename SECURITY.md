@@ -15,7 +15,7 @@ to the newest release before reporting, if you can.
 **Please do not open a public issue for security problems.**
 
 Report privately through GitHub: go to the
-[Security tab](https://github.com/buildwithkode/nodepress/security) of this
+[Security tab](https://github.com/buildwithkode/kodecms/security) of this
 repository and click **Report a vulnerability**. Include:
 
 - the affected version and component (backend API, admin frontend, CLI, Docker setup)

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # KodeCMS one-line installer (Linux server with Docker):
 #
-#   curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh | bash
 #
 # With a domain (automatic HTTPS via Caddy + Let's Encrypt):
 #
-#   curl -fsSL https://raw.githubusercontent.com/buildwithkode/nodepress/main/scripts/install.sh \
+#   curl -fsSL https://raw.githubusercontent.com/buildwithkode/kodecms/main/scripts/install.sh \
 #     | DOMAIN=cms.example.com ACME_EMAIL=you@example.com bash
 #
 # Options (environment variables):
@@ -27,7 +27,7 @@ for _kc in $(env | sed -n 's/^KODECMS_\([A-Z0-9_]*\)=.*/\1/p'); do eval "export 
 # download cut off half-way then runs nothing instead of half a script.
 main() {
 
-REPO="https://github.com/buildwithkode/nodepress.git"
+REPO="https://github.com/buildwithkode/kodecms.git"
 DIR="${NODEPRESS_DIR:-nodepress}"
 REF="${NODEPRESS_REF:-}"
 DOMAIN="${DOMAIN:-}"

@@ -1,6 +1,6 @@
 // GitHub details shown in the header and the right column.
 
-export const REPO = 'buildwithkode/nodepress';
+export const REPO = 'buildwithkode/kodecms';
 export const REPO_URL = `https://github.com/${REPO}`;
 
 let stars: Promise<string | null> | undefined;

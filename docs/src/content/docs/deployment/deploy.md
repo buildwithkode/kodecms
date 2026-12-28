@@ -33,7 +33,7 @@ Before you start, have these ready:
 - **A domain or subdomain** for the CMS, such as `cms.example.com`, and access to its DNS settings (at your registrar or at Cloudflare).
 - **An account** with the host you picked.
 - **An email sending service**, so KodeCMS can send invitations and password-reset emails. Any SMTP service works: Resend, Brevo, Postmark, Amazon SES, Mailgun, or a Gmail app password for small teams. See [Email](/deployment/email/). You can add this after the install.
-- **For platforms only:** your KodeCMS project on GitHub. If you created it with `npx create-kodecms-app`, push it to a GitHub repository; otherwise fork [buildwithkode/nodepress](https://github.com/buildwithkode/nodepress).
+- **For platforms only:** your KodeCMS project on GitHub. If you created it with `npx create-kodecms-app`, push it to a GitHub repository; otherwise fork [buildwithkode/kodecms](https://github.com/buildwithkode/kodecms).
 - **For platforms only:** [outside storage](/deployment/storage/) for uploads (Cloudflare R2, ImageKit, DigitalOcean Spaces, AWS S3, Backblaze B2), unless your plan includes a persistent disk.
 
 ## How KodeCMS is put together
