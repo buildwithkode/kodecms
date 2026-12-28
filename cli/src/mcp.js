@@ -11,6 +11,9 @@
  * Reads work without a key (published content only). Writes need a write/all
  * API key, and new entries are drafts unless the assistant is told otherwise.
  * stdout carries protocol messages only — logs go to stderr.
+ *
+ * The server also has the same tools built in at POST /api/mcp
+ * (backend/src/mcp/mcp-tools.ts) — keep the two in step.
  */
 
 const PROTOCOL_VERSION = '2025-06-18';
@@ -187,8 +190,8 @@ async function handle(message, api, version) {
       return reply({
         protocolVersion: (params && params.protocolVersion) || PROTOCOL_VERSION,
         capabilities: { tools: {} },
-        serverInfo: { name: 'nodepress', version },
-        instructions: 'KodeCMS CMS. Call list_content_types first. Only published content is readable; created entries are drafts by default.',
+        serverInfo: { name: 'kodecms', title: 'KodeCMS', version },
+        instructions: 'KodeCMS headless CMS. Call list_content_types first. Only published content is readable; created entries are drafts by default.',
       });
     case 'ping':
       return reply({});
@@ -250,7 +253,7 @@ module.exports = function mcp() {
   if (!url) {
     process.stderr.write(
       '\n  Set KODECMS_URL (and KODECMS_API_KEY for writes), e.g. in your MCP client config:\n\n' +
-        '  { "mcpServers": { "nodepress": { "command": "npx", "args": ["-y", "create-kodecms-app", "mcp"],\n' +
+        '  { "mcpServers": { "kodecms": { "command": "npx", "args": ["-y", "kodecms", "mcp"],\n' +
         '      "env": { "KODECMS_URL": "https://cms.example.com", "KODECMS_API_KEY": "np_…" } } } }\n\n',
     );
     process.exit(1);
@@ -261,7 +264,7 @@ module.exports = function mcp() {
   }
   const version = require('../package.json').version;
   serve({ api: createApi({ url, apiKey: process.env.NODEPRESS_API_KEY }), version });
-  process.stderr.write(`[nodepress-mcp] serving ${url}${process.env.NODEPRESS_API_KEY ? ' (with API key)' : ' (read-only)'}\n`);
+  process.stderr.write(`[kodecms-mcp] serving ${url}${process.env.NODEPRESS_API_KEY ? ' (with API key)' : ' (read-only)'}\n`);
 };
 
 module.exports.handle = handle;

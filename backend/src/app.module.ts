@@ -15,6 +15,7 @@ import { MediaModule } from './media/media.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { FormsModule } from './forms/forms.module';
 import { DynamicApiModule } from './dynamic-api/dynamic-api.module';
+import { McpModule } from './mcp/mcp.module';
 import { ComponentsModule } from './components/components.module';
 import { ChoiceListsModule } from './choice-lists/choice-lists.module';
 import { HealthModule } from './health/health.module';
@@ -138,6 +139,7 @@ import { LocalesModule } from './locales/locales.module';
     RedirectsModule,    // Global — redirects manager + GET /redirects/resolve (auto 301 on slug change)
     SiteTransferModule, // Whole-site export / import — GET /api/site/export, POST /api/site/import
     OpenApiModule,      // GET /openapi.json — the content API as OpenAPI 3.1
+    McpModule,          // POST /api/mcp — remote MCP server for AI assistants
 
     // DynamicApiModule MUST be last — wildcard /:type routes shadow static routes
     DynamicApiModule,

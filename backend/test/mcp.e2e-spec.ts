@@ -59,7 +59,7 @@ describe('MCP server (e2e)', () => {
 
   it('initializes and lists its tools', async () => {
     const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-    expect(init.result.serverInfo.name).toBe('nodepress');
+    expect(init.result.serverInfo.name).toBe('kodecms');
     expect(init.result.capabilities.tools).toBeDefined();
     proc.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
     const tools = await rpc('tools/list');
