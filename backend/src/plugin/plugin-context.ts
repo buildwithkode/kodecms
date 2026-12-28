@@ -3,6 +3,7 @@ import { PluginRegistry, PluginManifest } from './plugin.registry';
 import { PluginHookBus, HookHandler, FilterHandler } from './plugin-hook-bus';
 import { EVENT_PERMISSIONS } from './plugin-permissions';
 import { JobsService, JobHandler, EnqueueOptions } from '../jobs/jobs.service';
+import { registerPluginMcpTool, PluginMcpTool } from '../mcp/mcp-plugin-tools';
 
 /** Injection token for a plugin's own PluginContext. */
 export const PLUGIN_CONTEXT = Symbol('NODEPRESS_PLUGIN_CONTEXT');
@@ -44,11 +45,20 @@ export interface PluginContext {
     register(type: string, handler: JobHandler): void;
     enqueue(type: string, payload: Record<string, any>, options?: EnqueueOptions): Promise<number>;
   };
+  /**
+   * Add tools for AI assistants at POST /api/mcp, shown only while the plugin is
+   * on. A tool describes one request to the plugin's own API; it is sent with the
+   * caller's credentials, so the route's guards decide what the caller may see.
+   */
+  readonly mcp: {
+    addTool(tool: PluginMcpTool): void;
+  };
 }
 
 class PluginContextImpl implements PluginContext {
   readonly logger: Logger;
   readonly jobs: PluginContext['jobs'];
+  readonly mcp: PluginContext['mcp'];
 
   constructor(
     readonly manifest: PluginManifest,
@@ -72,6 +82,7 @@ class PluginContextImpl implements PluginContext {
         }),
       enqueue: (type, payload, options) => needJobs().enqueue(jobType(type), payload, options),
     };
+    this.mcp = { addTool: (tool) => registerPluginMcpTool(manifest.id, () => this.isEnabled(), tool) };
   }
 
   get id() {

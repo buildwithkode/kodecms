@@ -23,6 +23,7 @@ export type { EntryEventSource } from './plugin.events';
 // A plugin's scoped handle on the core — prefer this over injecting PluginHookBus/PluginRegistry
 export { PluginContextModule, InjectPluginContext, PLUGIN_CONTEXT } from './plugin-context';
 export type { PluginContext, HookOptions } from './plugin-context';
+export type { PluginMcpTool, PluginMcpRequest } from '../mcp/mcp-plugin-tools';
 
 // Throw from a before-hook to reject the write (HTTP 422)
 export { PluginVetoError, isPluginVeto } from './plugin-veto.error';

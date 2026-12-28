@@ -1,4 +1,5 @@
-import { MCP_PROTOCOL_VERSION, MCP_TOOLS, McpApi } from './mcp-tools';
+import { MCP_PROTOCOL_VERSION, MCP_TOOLS, McpApi, mcpQueryString } from './mcp-tools';
+import { enabledPluginMcpTools, findPluginMcpTool, safePluginPath } from './mcp-plugin-tools';
 
 export interface JsonRpcResponse {
   jsonrpc: '2.0';
@@ -37,14 +38,23 @@ export async function handleMcpMessage(message: any, api: McpApi, version: strin
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: MCP_TOOLS });
+      return reply({
+        tools: [...MCP_TOOLS, ...enabledPluginMcpTools().map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))],
+      });
     case 'tools/call': {
       const name = params?.name;
-      if (!MCP_TOOLS.some((t) => t.name === name)) return error(-32602, `Unknown tool: ${name}`);
+      const pluginTool = typeof name === 'string' ? findPluginMcpTool(name) : undefined;
+      if (!pluginTool && !MCP_TOOLS.some((t) => t.name === name)) return error(-32602, `Unknown tool: ${name}`);
       const args = params?.arguments;
       if (args !== undefined && (typeof args !== 'object' || args === null || Array.isArray(args))) return error(-32602, 'arguments must be an object');
       try {
-        const result = await api.call(name, args || {});
+        let result: unknown;
+        if (pluginTool) {
+          const req = pluginTool.request(args || {});
+          result = await api.request(req.method, `${safePluginPath(req.path)}${mcpQueryString(req.query ?? {})}`, req.body);
+        } else {
+          result = await api.call(name, args || {});
+        }
         return reply({ content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] });
       } catch (err) {
         return reply({ content: [{ type: 'text', text: err instanceof Error ? err.message : String(err) }], isError: true });

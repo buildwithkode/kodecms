@@ -109,6 +109,8 @@ claude mcp add kodecms \
 | `update_entry` | Replaces an entry's `data` (send every field to keep) | `PUT /api/{type}/{slug}` |
 | `graphql` | Runs a GraphQL query with optional variables | `POST /graphql` |
 
+Plugins can add their own tools, which appear in the list while the plugin is on. See [Building plugins](/extending/building-plugins/#tools-for-ai-assistants).
+
 `list_entries` and `get_entry` take the same filters as the REST API (see [Querying](/apis/querying/)), and the server checks every write the same way it checks API writes: field validation, field write rules and the key's scope. Errors come back to the assistant as the API's message.
 
 The server tells the assistant to call `list_content_types` first and to prefer drafts, so a person reviews new content in the admin before it goes live.

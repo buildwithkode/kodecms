@@ -116,6 +116,8 @@ export function mcpQueryString(params: Record<string, unknown>): string {
 
 export interface McpApi {
   call(name: string, args: Record<string, any>): Promise<unknown>;
+  /** A plain request to the site's own API (plugin tools). `path` is already checked. */
+  request(method: string, path: string, body?: unknown): Promise<unknown>;
 }
 
 /**
@@ -148,6 +150,7 @@ export function createMcpApi(base: string, headers: Record<string, string>, fetc
   };
 
   return {
+    request,
     async call(name, a = {}) {
       switch (name) {
         case 'list_content_types': {

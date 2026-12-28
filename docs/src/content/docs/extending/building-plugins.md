@@ -148,6 +148,7 @@ Import `PluginContextModule.forPlugin(manifest)` in your plugin's module, and in
 | `ctx.addFilter(name, handler, { priority })` | Adds a filter to a named pipeline |
 | `ctx.jobs.register(type, handler)` | Registers a background job handler |
 | `ctx.jobs.enqueue(type, payload, { delayMs, maxAttempts })` | Queues a job |
+| `ctx.mcp.addTool(tool)` | Adds a tool for AI assistants at `/api/mcp` (see [below](#tools-for-ai-assistants)) |
 
 Register hooks in `onModuleInit()`. When the plugin is turned off, its handlers are skipped automatically; you don't need to check `isEnabled()` in them.
 
@@ -269,6 +270,26 @@ The route is served under `/api`: `GET /api/excerpt/status`.
   While the plugin is on, the module is listed under **Plugins** on the permissions page with No access / View / Edit per role. Roles missing from `defaults` start at No access; admins always pass. Module keys are snake_case and must not clash with a core module. A nav item in the admin can name the same `module` to be hidden from roles without access.
 - When the plugin is turned off, its routes answer `404`.
 - Plugin routes take precedence over content type routes, so a route at `/api/products` would shadow a content type named `products`. Use your plugin id as the path prefix.
+
+## Tools for AI assistants
+
+A plugin can add tools to the site's [MCP server](/cli/mcp/) at `/api/mcp`. A tool doesn't run code with the caller's rights: it describes **one request to your plugin's own API**, which the server sends with the caller's API key or login. So your route's guards decide what each caller may see, exactly as over plain HTTP.
+
+```ts
+onModuleInit() {
+  this.ctx.mcp.addTool({
+    name: 'excerpt_list',                       // snake_case, unique
+    description: 'List saved excerpts, newest first.',
+    inputSchema: { type: 'object', properties: { page: { type: 'integer', minimum: 1 } } },
+    request: (args) => ({ method: 'GET', path: '/api/excerpts', query: { page: args.page } }),
+  });
+}
+```
+
+- Tools are listed and callable only while the plugin is on.
+- `path` must be a path on this server (`/api/…`); full URLs are refused, so a caller's key never leaves the site.
+- Throw from `request()` to return a clear error for bad arguments, for example `throw new Error('Missing argument: id')`.
+- Prefer read-only tools. If a tool changes data, make sure the route needs the right access.
 
 ## Packaging an uploaded plugin
 
