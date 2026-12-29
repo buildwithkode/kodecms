@@ -1,18 +1,38 @@
 # Changelog
 
-All notable changes to NodePress are documented here.
+All notable changes to KodeCMS (formerly NodePress) are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
-NodePress uses [Semantic Versioning](https://semver.org/):
+KodeCMS uses [Semantic Versioning](https://semver.org/):
 - **MAJOR** — breaking DB or API changes (run `npx prisma migrate deploy` + read upgrade notes)
 - **MINOR** — new features, fully backwards-compatible
 - **PATCH** — bug fixes, no migration needed
 
 ---
 
-## [Unreleased]
+## [1.11.0] — 2026-12-29
+
+**NodePress is now KodeCMS.** Same product, new name: the admin, emails, docs and CLI say KodeCMS, the repo is github.com/buildwithkode/kodecms, the website is kodecms.buildwithkode.com and the docs are at kodecms-docs.buildwithkode.com (old addresses redirect). Existing sites keep working: old `NODEPRESS_*` settings, headers, cookies and API keys are unchanged.
+
+**Upgrading:** run `npx kodecms upgrade`, then `npx prisma migrate deploy` (nine new migrations: form order, SEO URL patterns, cookie consent, form success message, scheduled unpublish removed, single-entry types, media alt text and title, reserved slugs, default brand). Sites using the npm package `@nodepress-cms/client` must switch to `@kodecms/client` (same API; the old package was removed from npm). Scheduled unpublishing is gone (see Removed).
 
 ### Added
+
+- **Connect AI assistants by URL: `/api/mcp`.** Claude, Cursor and other assistants that support remote MCP servers connect with just `https://<your backend>/api/mcp`, nothing to install. Six tools: list content types, read a type's fields, list, read, create and update entries. Every call goes through the public API, so the usual rules apply: no key reads published content only, a `write` or `all` API key can save drafts and updates. Login cookies are never used and browser origins outside `CORS_ORIGIN` are refused. `mcp` is now a reserved content type name. The local `npx kodecms mcp` server is still there and now introduces itself as `kodecms`.
+- **Plugins can add AI tools.** `ctx.mcp.addTool({ name, description, inputSchema, request })` adds a tool to `/api/mcp` that sends one request to the plugin's own API with the caller's own key or login, so the route's guards decide what each caller sees. Tools show only while the plugin is on, names can't clash, and a tool's path must stay on this server. See Building plugins → Tools for AI assistants.
+- **Cookie banner** (Settings → Cookie banner). One tag, `/api/consent/script.js`, shows the banner and loads Google Analytics, Google Tag Manager and other scripts only after the visitor allows their category (analytics, marketing, preferences). Google Consent Mode v2, equal Accept all / Reject all buttons, a Customize view, wording per content language, and "Ask everyone again".
+- **SEO tools.** Content types get a URL pattern (`/blog/{slug}`, `{locale}`, `{localePrefix}`), an "include in sitemap" switch and a JSON-LD template. A new **SEO** page holds the website address, title template, default share image and X handle, and runs a site audit with a score and the pages to fix. `GET /api/seo/head` returns everything a site needs for `<head>` (title, description, canonical, robots, Open Graph, X card, alternates, JSON-LD). Pages get a canonical link, a "leave out of sitemap" option, Open Graph / X overrides, a search-result preview, a **Focus keyword** with live checks, and "Don't follow links on this page". The site export carries the SEO settings.
+- **Page URL.** Each page can have its own path on the website ("/about-us"), which wins over the URL pattern for the editor's address, sitemap, canonical links, `/api/seo/head`, the audit and slug-change redirects.
+- **Live Preview from the website address.** Set the website address once on the SEO page and Live Preview works for every content type (`<website>/api/draft?token&slug&locale&type`); the per-type Preview URL field is gone (saved values still work).
+- **Pages at /<slug>.** A **Website** starter template with a `page` type (hero, text, image + text, call to action and FAQ sections); the Next.js starter draws every published page at `/<slug>`. **Reserved slugs** per content type keep pages off addresses the website uses itself.
+- **Duplicate a page** from the list or the editor (`POST /api/entries/:id/duplicate`): a draft copy with " (Copy)" in its title, its language and SEO kept and its Page URL cleared.
+- **Search in the top bar** (⌘K / Ctrl+K) finds pages, media files and admin screens.
+- **Media library:** search (`GET /api/media?search=`), **Where used** for each file (`GET /api/media/:filename/usage`), picking several files to move or delete at once (`POST /api/media/bulk-delete`, `PUT /api/media/bulk-folder`), and the whole library loads as you scroll. The image picker opens wide with search, folders and Load more.
+- **Forms:** a custom success message per form, Sr. No. with drag to reorder (`PUT /api/forms/order`), click a row to open a form, and **delete submissions** (one or several, files included).
+- **Field label and name kept apart.** A saved field's name no longer changes with its label; content types get an API name box. The field editor has General, Validation, Presentation, Conditional logic and Advanced tabs, and Duplicate. Component fields sit in the Fields list in schema order.
+- **Unsaved changes** are shown in the page editor, which asks before leaving. Autosave is gone (it put half-finished edits live).
+- **Two-step sign-in reminder:** an amber dot on the account menu while 2FA is off.
+- **Admin links open in a new tab** with right-click, Cmd-click or middle-click.
 
 - **This server and cloud storage together, and moving files between them.** With S3, Cloudflare R2 or ImageKit set up, the server's own disk stays in use too: **New uploads go to** (or `STORAGE_UPLOADS_TO=local`) picks where new files are stored, and any file can be moved either way, one at a time from its new **Details** panel in Media, a selection (**Storage → Move to …**), or the whole library from **Settings → Email & storage → Existing files**. Each file and its WebP copy is copied under the same name, its links are updated in pages (data and SEO, trash included), page history and the brand, SEO and cookie banner settings, and the media library points at the new copy; the old copy is deleted only when asked, and never from another host. Moves run as background jobs that survive restarts and list files they couldn't move. Media shows where each file is stored, and deletes and image resizing use the right storage. `GET /api/media/storage`, `POST /api/media/storage/move`, `GET`/`POST /api/server-settings/storage/move`; `MEDIA_MOVE_ALLOW_PRIVATE=true` allows old links on a private network.
 - **Alt text and title for media files**, edited in the Details panel (`PUT /api/media/:filename/details`), saved on the media record and carried by site exports.
@@ -27,6 +47,11 @@ NodePress uses [Semantic Versioning](https://semver.org/):
 
 ### Changed
 
+- **Upload limits:** media and WordPress media 250 MB (`MEDIA_MAX_MB`), site import 250 MB (`SITE_IMPORT_MAX_MB`), WordPress `.xml` 250 MB (new `WP_IMPORT_MAX_MB`), files visitors attach to forms 100 MB (new `FORM_FILE_MAX_MB`).
+- **Webhook Ping** reports what the endpoint really answered (status, refused, no answer) instead of always "sent".
+- **Packages and settings under the new name:** `@kodecms/client` (`KodeCMSClient` / `KodeCMSError`), `create-kodecms-app` (commands `kodecms` and `create-kodecms-app`), `KODECMS_*` settings (the `NODEPRESS_*` names still work), and webhooks and CDN purges send `X-KodeCMS-*` headers beside `X-NodePress-*`. New installs get "KodeCMS" as the brand; existing sites keep theirs.
+- The admin's lists, editors and dialogs got a lighter look: cards and tables take the sidebar's colour, long dialogs scroll with the page, and rows open with a click.
+
 - **Date and time fields open their calendar on a click anywhere in the field**, not only on its icon. A second click into the field, or Tab, types the date instead.
 - **SEO section in the page editor** is one heading ("SEO", the customized tag and an arrow) instead of a heading plus a "SEO & Open Graph" row. The focus keyword checks read "Found in …" / "Missing from …" with a count, and say they look for the exact phrase and never block saving.
 - **Image previews on a mid-grey checkerboard** in Media, its Details panel and the image picker, so transparent images and both black and white icons show in light and dark mode.
@@ -36,6 +61,12 @@ NodePress uses [Semantic Versioning](https://semver.org/):
 - **Show in list.** A field setting in the content type editor that picks the columns of the pages list, instead of always the first three fields (still the default when none is ticked). In a schema it's `"showInList": true`, on top-level fields.
 
 ### Fixed
+
+- **Roles without read access can't see a content type's pages.** A role set to "No access" could still list and open the type's pages (drafts included) through the admin API and GraphQL.
+- **A create with no status needs publish permission.** A role without publish could put a page live by leaving the status out.
+- **Site imports over 10 MB no longer hang** behind the admin's proxy.
+- Version history says who saved each version; save errors say what's wrong; group columns in the pages list show their text.
+- Security updates: axios 1.23.0, domutils 4.1.2, engine.io 6.6.13, ws, Next.js 15.5.29.
 
 - **Lists that stopped at their first page.** The dashboard's Media Files card counted only the first 50 files; it now shows the real total. The rich-text editor's image picker loaded only the newest 100 files, so older images couldn't be found by its search; it now loads them all. A form's Submissions page loaded only the newest 50, so its count, search and export missed older ones; it now loads them all. The dashboard's form totals now cover up to 100 forms instead of 50.
 - **Saving erased restricted fields.** A field with `readRoles` was left out of the entry the admin loads, and an update replaces the whole data, so an editor's save erased it; one with `writeRoles` was erased whenever a save left it out. Such fields now keep their stored values when a save leaves them out (an admin can still remove anything). The version kept before each save and restore was also missing every `readRoles` field, so restoring one erased them; versions now hold the whole data, and restoring an older version keeps the current values of fields it lacks.
@@ -49,7 +80,7 @@ NodePress uses [Semantic Versioning](https://semver.org/):
 
 ### Removed
 
-- **Scheduled unpublishing.** The entry editor's **Unpublish on**, the pages list's **Ends** date, and `unpublishAt` in the entries API and site export are gone. API calls that still send `unpublishAt` get a 400. Use a [release](https://nodepress-docs.vercel.app/content/releases/) with an **Unpublish** action to take pages off the site at a set time. Migration `20261204090000_drop_entry_unpublish_at` drops the column; a site export from 1.10 still imports, without the dates.
+- **Scheduled unpublishing.** The entry editor's **Unpublish on**, the pages list's **Ends** date, and `unpublishAt` in the entries API and site export are gone. API calls that still send `unpublishAt` get a 400. Use a [release](https://kodecms-docs.buildwithkode.com/content/releases/) with an **Unpublish** action to take pages off the site at a set time. Migration `20261204090000_drop_entry_unpublish_at` drops the column; a site export from 1.10 still imports, without the dates.
 
 ---
 

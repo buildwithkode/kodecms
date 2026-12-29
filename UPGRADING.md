@@ -68,6 +68,40 @@ before npm. If you add a dependency with an install script, decide it with
 `allowScripts`) — the pre-push check fails until you do. Keep the list in the
 root `package.json`; npm ignores it in `backend/` and `frontend/`.
 
+## 1.11.0 (from 1.10.0)
+
+**NodePress is now KodeCMS.** The upgrade command is `npx kodecms upgrade`
+(`npx create-kodecms-app upgrade` works too; the old `create-nodepress-app`
+package was removed from npm). Your site's own brand name is not changed.
+
+Nine database migrations: form order, SEO URL patterns, cookie consent, form
+success message, single-entry content types, media alt text and title,
+reserved slugs, the default brand, and one that drops scheduled unpublishing
+(`entries.unpublish_at`). `npx prisma migrate deploy` (or the Docker backend
+on start) applies them.
+
+**Action required**
+
+- **Sites using the npm package `@nodepress-cms/client`.** It was removed from
+  npm. Switch to `@kodecms/client` (same API; `NodePressClient` still works,
+  `KodeCMSClient` is the new name) before your site's next install.
+- **Scheduled unpublishing is gone.** Dates set in **Unpublish on** are
+  dropped and those pages stay published. API calls that still send
+  `unpublishAt` get a 400, so remove it from your scripts. Use a content
+  release with an **Unpublish** action to take pages down on a date.
+- **A content type named `mcp`** must be renamed before upgrading: `/api/mcp`
+  is now the built-in endpoint for AI assistants.
+- **Autosave is gone.** Editors save with **Update**; the editor warns before
+  leaving unsaved changes.
+
+**Optional new settings**
+
+- `KODECMS_*` names for every `NODEPRESS_*` setting (the old names still work).
+- `WP_IMPORT_MAX_MB` (WordPress `.xml`, default 250) and `FORM_FILE_MAX_MB`
+  (files visitors attach to forms, default 100). `MEDIA_MAX_MB` and
+  `SITE_IMPORT_MAX_MB` now default to 250. Raise your proxy's body limit to
+  match (the bundled nginx allows 260M).
+
 ## 1.10.0 (from 1.9.2)
 
 Seven database migrations, all additive: form files, component and content
