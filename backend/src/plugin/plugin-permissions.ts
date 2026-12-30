@@ -18,6 +18,7 @@ export const PLUGIN_PERMISSIONS = {
   'settings:write': 'Change install settings',
   'jobs:run': 'Run background jobs through the job queue',
   'routes:public': 'Expose HTTP routes that need no login (e.g. webhooks, storefront)',
+  database: 'Keep its own data in its own database tables (created by the migrations it ships)',
 } as const;
 
 export type PluginPermission = keyof typeof PLUGIN_PERMISSIONS;

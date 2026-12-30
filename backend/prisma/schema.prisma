@@ -466,6 +466,8 @@ model Setting {
   seo           Json?
   // Cookie consent banner + Google Analytics / Tag Manager (consent/consent-settings.ts).
   consent       Json?
+  // Site design tokens for the website: logo, colours, fonts, corners, button, header, footer (design/design-settings.ts).
+  design        Json?
   updatedAt     DateTime @updatedAt
 
   @@map("settings")
@@ -479,8 +481,27 @@ model InstalledPlugin {
   config      Json     @default("{}") // Live runtime configuration
   installedAt DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  /// Licence key for plugins whose manifest asks for one — sealed (common/secret-box.ts). See plugin/plugin-licence.ts.
+  licenceKey       String?
+  /// The last answer of the plugin's licence check: { state, message, expiresAt, tier, checkedAt, lastError }
+  licence          Json?
+  /// When the free trial began (first time the plugin was turned on without a key)
+  trialStartedAt   DateTime?
 
   @@map("installed_plugins")
+}
+
+/// A plugin migration that has run: plugins keep their own tables in their own
+/// Postgres schema (plugin_<id>), created by SQL migrations they ship — see
+/// plugin/plugin-migrations.ts. Prisma never sees those schemas.
+model PluginMigration {
+  plugin    String // plugin id
+  name      String // migration id, e.g. "001_create_notes"
+  checksum  String // sha256 of the SQL that ran; a change afterwards is refused
+  appliedAt DateTime @default(now())
+
+  @@id([plugin, name])
+  @@map("plugin_migrations")
 }
 
 /// An uploaded plugin package (admin → Plugins → Upload). Every instance unpacks

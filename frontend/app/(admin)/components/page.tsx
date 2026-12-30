@@ -15,6 +15,7 @@ import api from '@/lib/axios';
 import { SortableTableRow } from '@/components/SortableTableRow';
 import { useAuth } from '@/context/AuthContext';
 import { canEdit } from '@/lib/access';
+import { SectionLibraryButton } from '@/components/SectionLibraryDialog';
 import { optionsForEditor, optionsForSave } from '@/lib/field-options';
 import { nestedRenames, withLoadedKeys, withoutLoadedKeys } from '@/lib/schema-editor-keys';
 import { nameFromLabel } from '@/lib/field-keys';
@@ -263,7 +264,10 @@ export default function ComponentsPage() {
           <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
         </div>
         {canEditModel && (
-          <Button className="shrink-0" onClick={openCreate}><Plus className="h-4 w-4 mr-1.5" /> {t('new')}</Button>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            <SectionLibraryButton onInstalled={load} />
+            <Button className="shrink-0" onClick={openCreate}><Plus className="h-4 w-4 mr-1.5" /> {t('new')}</Button>
+          </div>
         )}
       </div>
       <div className="overflow-x-auto">

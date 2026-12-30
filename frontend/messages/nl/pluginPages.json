@@ -1,0 +1,7 @@
+{
+  "notFound": "Pagina niet gevonden",
+  "notFoundHint": "Deze pluginpagina bestaat niet, of de plugin staat uit.",
+  "noAccess": "Geen toegang",
+  "noAccessHint": "Je rol kan deze pagina niet openen. Vraag een beheerder als je hem nodig hebt.",
+  "loadFailed": "Deze pagina kon niet worden geladen"
+}

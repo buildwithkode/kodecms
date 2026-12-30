@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "已授权",
+    "expiring": "许可证即将到期",
+    "trial": "免费试用",
+    "expired": "需要许可证",
+    "invalid": "许可证无效",
+    "unverified": "许可证尚未验证"
+  },
+  "expires": "{date} 到期",
+  "stillWorks": "插件会继续运行，只是暂停更新。",
+  "lastError": "上次验证失败：{reason}",
+  "enterKey": "输入许可证密钥",
+  "changeKey": "更换密钥",
+  "checkNow": "立即验证",
+  "removeKey": "移除密钥",
+  "buy": "购买许可证",
+  "dialogTitle": "{name} 的许可证密钥",
+  "dialogHint": "粘贴购买邮件中的密钥。它会向卖家验证，并加密保存。",
+  "keyLabel": "许可证密钥",
+  "cancel": "取消",
+  "save": "保存密钥",
+  "saved": "许可证密钥已保存",
+  "removed": "许可证密钥已移除",
+  "checked": "许可证已验证",
+  "notChecked": "已保存，但无法验证：{reason}",
+  "failed": "无法更新许可证",
+  "banner": "{name}：{message}",
+  "bannerAction": "管理许可证",
+  "bannerDismiss": "隐藏"
+}

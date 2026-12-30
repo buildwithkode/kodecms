@@ -4,6 +4,8 @@ import { createTestApp, cleanDatabase, registerAdmin, inviteUser } from './helpe
 import { PluginHookBus } from '../src/plugin/plugin-hook-bus';
 import { PluginEvents } from '../src/plugin/plugin.events';
 import { PluginVetoError } from '../src/plugin/plugin-veto.error';
+import { PluginRegistry } from '../src/plugin/plugin.registry';
+import { PrismaService } from '../src/prisma/prisma.service';
 
 /** Plugin SDK through the real app: bundled plugins on PluginContext, veto, toggling. */
 describe('Plugins (e2e)', () => {

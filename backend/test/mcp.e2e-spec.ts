@@ -28,7 +28,6 @@ describe('MCP server (e2e)', () => {
     app = await createTestApp();
     await cleanDatabase(app);
     const token = await registerAdmin(app);
-    await app.listen(0, '127.0.0.1');
     const { port } = app.getHttpServer().address() as AddressInfo;
     const auth = { Authorization: `Bearer ${token}` };
     await request(app.getHttpServer()).post('/api/content-types').set(auth)

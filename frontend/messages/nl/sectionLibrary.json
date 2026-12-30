@@ -1,0 +1,19 @@
+{
+  "button": "Sectiebibliotheek toevoegen",
+  "title": "Sectiebibliotheek",
+  "description": "Kant-en-klare paginasecties. Elke sectie wordt een component die u in elk contenttype kunt gebruiken, en uw website toont hem.",
+  "added": "Toegevoegd",
+  "addTo": "Ook toevoegen aan een contenttype",
+  "addToHelp": "Voegt een veld toe waarmee redacteuren deze secties stapelen tot een pagina. U kunt dit overslaan en later zelf secties aan velden toevoegen.",
+  "noType": "Niet aan een contenttype toevoegen",
+  "fieldName": "Veldnaam",
+  "fieldInvalid": "Gebruik kleine letters, cijfers en underscores",
+  "fieldTaken": "Dit contenttype heeft al een veld met de naam {name}",
+  "allAdded": "Alle secties zijn al toegevoegd.",
+  "install": "Secties toevoegen",
+  "cancel": "Annuleren",
+  "done": "{count, plural, =0 {Geen nieuwe secties; alles was er al} one {# sectie toegevoegd} other {# secties toegevoegd}}",
+  "doneWithField": "{count, plural, =0 {Sections-veld toegevoegd aan {type}} one {# sectie en een Sections-veld toegevoegd aan {type}} other {# secties en een Sections-veld toegevoegd aan {type}}}",
+  "loadFailed": "Sectiebibliotheek kon niet worden geladen",
+  "failed": "Sectiebibliotheek kon niet worden toegevoegd"
+}

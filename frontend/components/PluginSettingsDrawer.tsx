@@ -1,5 +1,6 @@
 'use client';
 
+import type { LicenceInfo } from '@/components/PluginLicencePanel';
 import React, { useState, useEffect } from 'react';
 import { X, Save, Loader2, ShieldCheck, ExternalLink, HelpCircle, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,8 @@ export interface PluginItem {
   /** Waiting for a server restart: being installed, updated (to pendingVersion) or removed. */
   pending?: 'install' | 'update' | 'remove' | null;
   pendingVersion?: string | null;
+  /** Paid plugins (admins only): licence status — see PluginLicencePanel. */
+  licence?: LicenceInfo | null;
   enabled: boolean;
   configSchema: PluginConfigField[];
   config: Record<string, any>;

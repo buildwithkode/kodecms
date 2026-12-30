@@ -29,7 +29,6 @@ describe('MCP endpoint /api/mcp (e2e)', () => {
     app = await createTestApp();
     await cleanDatabase(app);
     const token = await registerAdmin(app);
-    await app.listen(0, '127.0.0.1');
     server = app.getHttpServer();
     auth = { Authorization: `Bearer ${token}` };
     await request(server).post('/api/content-types').set(auth)

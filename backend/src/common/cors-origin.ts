@@ -23,3 +23,43 @@ export function corsOrigin(origin: string | undefined, callback: OriginCallback)
   if (origins.includes('*')) return callback(null, '*');
   return callback(null, false);
 }
+
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+
+/** The admin's CORS rules: CORS_ORIGIN only, with cookies (the refresh cookie). */
+const PRIVATE_CORS = {
+  origin: corsOrigin,
+  methods: METHODS,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
+  credentials: true,
+};
+
+/** Plugin routes any website may call (PluginManifest.browserApi): every origin, no cookies, no login headers. */
+const OPEN_CORS = {
+  origin: '*',
+  methods: METHODS,
+  allowedHeaders: ['Content-Type'],
+  credentials: false,
+  maxAge: 600,
+};
+
+/**
+ * CORS options per request, for app.enableCors(). `openPrefixes` returns the
+ * first path segments under /api that are open to every website — the
+ * `browserApi` of enabled plugins — and is read on every request, so turning a
+ * plugin off closes them again.
+ */
+export function corsOptionsDelegate(openPrefixes: () => string[]) {
+  return (req: { url?: string }, callback: (err: Error | null, options?: Record<string, unknown>) => void) => {
+    const match = /^\/api\/([^/?#]+)/.exec(req.url ?? '');
+    let open = false;
+    if (match) {
+      try {
+        open = openPrefixes().includes(decodeURIComponent(match[1]).toLowerCase());
+      } catch {
+        open = false;
+      }
+    }
+    callback(null, open ? OPEN_CORS : PRIVATE_CORS);
+  };
+}

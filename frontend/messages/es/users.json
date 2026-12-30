@@ -241,6 +241,10 @@
           "label": "Marca",
           "description": "Nombre, logotipo y colores"
         },
+        "design": {
+          "label": "Diseño del sitio",
+          "description": "Logotipo, colores, fuentes y diseño del sitio web"
+        },
         "consent": {
           "label": "Consentimiento de cookies",
           "description": "Banner de cookies, Google Analytics y Tag Manager"

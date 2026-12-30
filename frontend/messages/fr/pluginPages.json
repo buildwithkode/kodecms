@@ -1,0 +1,7 @@
+{
+  "notFound": "Page introuvable",
+  "notFoundHint": "Cette page d'extension n'existe pas, ou son extension est désactivée.",
+  "noAccess": "Accès refusé",
+  "noAccessHint": "Votre rôle ne permet pas d'ouvrir cette page. Demandez à un administrateur si vous en avez besoin.",
+  "loadFailed": "Impossible de charger cette page"
+}

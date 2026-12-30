@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "Licenciado",
+    "expiring": "A licença termina em breve",
+    "trial": "Teste gratuito",
+    "expired": "Licença necessária",
+    "invalid": "Licença inválida",
+    "unverified": "Licença ainda não verificada"
+  },
+  "expires": "Termina em {date}",
+  "stillWorks": "O plugin continua funcionando; só as atualizações ficam pausadas.",
+  "lastError": "A última verificação falhou: {reason}",
+  "enterKey": "Inserir chave de licença",
+  "changeKey": "Trocar chave",
+  "checkNow": "Verificar agora",
+  "removeKey": "Remover chave",
+  "buy": "Comprar uma licença",
+  "dialogTitle": "Chave de licença de {name}",
+  "dialogHint": "Cole a chave do e-mail da compra. Ela é verificada com o vendedor e guardada criptografada.",
+  "keyLabel": "Chave de licença",
+  "cancel": "Cancelar",
+  "save": "Salvar chave",
+  "saved": "Chave de licença salva",
+  "removed": "Chave de licença removida",
+  "checked": "Licença verificada",
+  "notChecked": "Salva, mas não foi possível verificar: {reason}",
+  "failed": "Não foi possível atualizar a licença",
+  "banner": "{name}: {message}",
+  "bannerAction": "Gerenciar licenças",
+  "bannerDismiss": "Ocultar"
+}

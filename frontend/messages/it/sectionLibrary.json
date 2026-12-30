@@ -1,0 +1,19 @@
+{
+  "button": "Aggiungi libreria di sezioni",
+  "title": "Libreria di sezioni",
+  "description": "Sezioni di pagina pronte. Ognuna diventa un componente da usare in qualsiasi tipo di contenuto, e il sito la mostra.",
+  "added": "Aggiunta",
+  "addTo": "Aggiungi anche a un tipo di contenuto",
+  "addToHelp": "Aggiunge un campo con cui impilare queste sezioni per costruire una pagina. Puoi saltare questo passo e aggiungere le sezioni ai campi più tardi.",
+  "noType": "Non aggiungere a un tipo di contenuto",
+  "fieldName": "Nome del campo",
+  "fieldInvalid": "Usa lettere minuscole, numeri e trattini bassi",
+  "fieldTaken": "Questo tipo di contenuto ha già un campo chiamato {name}",
+  "allAdded": "Tutte le sezioni sono già state aggiunte.",
+  "install": "Aggiungi sezioni",
+  "cancel": "Annulla",
+  "done": "{count, plural, =0 {Nessuna nuova sezione; c'erano già tutte} one {# sezione aggiunta} other {# sezioni aggiunte}}",
+  "doneWithField": "{count, plural, =0 {Campo Sections aggiunto a {type}} one {# sezione e un campo Sections aggiunti a {type}} other {# sezioni e un campo Sections aggiunti a {type}}}",
+  "loadFailed": "Impossibile caricare la libreria di sezioni",
+  "failed": "Impossibile aggiungere la libreria di sezioni"
+}

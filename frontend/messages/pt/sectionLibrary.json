@@ -1,0 +1,19 @@
+{
+  "button": "Adicionar biblioteca de secções",
+  "title": "Biblioteca de secções",
+  "description": "Secções de página prontas a usar. Cada uma torna-se um componente que pode usar em qualquer tipo de conteúdo, e o seu site mostra-a.",
+  "added": "Adicionada",
+  "addTo": "Adicionar também a um tipo de conteúdo",
+  "addToHelp": "Adiciona um campo para os editores empilharem estas secções e construírem uma página. Pode saltar este passo e adicionar secções aos campos mais tarde.",
+  "noType": "Não adicionar a um tipo de conteúdo",
+  "fieldName": "Nome do campo",
+  "fieldInvalid": "Use minúsculas, números e sublinhados",
+  "fieldTaken": "Este tipo de conteúdo já tem um campo chamado {name}",
+  "allAdded": "Todas as secções já foram adicionadas.",
+  "install": "Adicionar secções",
+  "cancel": "Cancelar",
+  "done": "{count, plural, =0 {Nenhuma secção nova; já estavam todas} one {# secção adicionada} other {# secções adicionadas}}",
+  "doneWithField": "{count, plural, =0 {Campo Sections adicionado a {type}} one {# secção e um campo Sections adicionados a {type}} other {# secções e um campo Sections adicionados a {type}}}",
+  "loadFailed": "Não foi possível carregar a biblioteca de secções",
+  "failed": "Não foi possível adicionar a biblioteca de secções"
+}

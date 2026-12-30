@@ -1,0 +1,19 @@
+{
+  "button": "Add section library",
+  "title": "Section library",
+  "description": "Ready-made page sections. Each becomes a component you can use in any content type, and your website draws it.",
+  "added": "Added",
+  "addTo": "Also add to a content type",
+  "addToHelp": "Adds a field that lets editors stack these sections to build a page. You can skip this and add sections to fields yourself later.",
+  "noType": "Don't add to a content type",
+  "fieldName": "Field name",
+  "fieldInvalid": "Use lowercase letters, numbers and underscores",
+  "fieldTaken": "This content type already has a field named {name}",
+  "allAdded": "Every section is already added.",
+  "install": "Add sections",
+  "cancel": "Cancel",
+  "done": "{count, plural, =0 {No new sections; all were already added} one {Added # section} other {Added # sections}}",
+  "doneWithField": "{count, plural, =0 {Sections field added to {type}} one {Added # section and a Sections field to {type}} other {Added # sections and a Sections field to {type}}}",
+  "loadFailed": "Could not load the section library",
+  "failed": "Could not add the section library"
+}

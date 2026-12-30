@@ -106,6 +106,10 @@ The bundled `word-count` and `seo-analyzer` plugins in `backend/src/plugins/` fo
 | `configSchema` | | Settings fields; see [Settings](#settings) |
 | `defaultConfig` | | Initial settings values |
 | `adminModules` | | Admin modules the plugin adds to **Users → Permissions**; see [Adding API routes](#adding-api-routes) |
+| `migrations` | | SQL that creates the plugin's own tables; see [Your own tables](#your-own-tables) |
+| `adminPages` | | Screens the plugin adds to the admin sidebar; see [Admin pages](#admin-pages) |
+| `browserApi` | | Route segments any website may call from the browser; see [Routes websites call](#routes-websites-call) |
+| `licence` | | Makes it a paid plugin with a free trial; see [Paid plugins](#paid-plugins) |
 
 An uploaded package has its manifest in `nodepress-plugin.json` with two more keys, `main` and `files`; see [Packaging an uploaded plugin](#packaging-an-uploaded-plugin).
 
@@ -119,13 +123,14 @@ A plugin declares what it does. The Plugins page shows the list to admins before
 | `entries:write` | Subscribing to before-create, before-update and before-publish, to change or reject entries |
 | `entries:delete` | Subscribing to before-delete, to react to or veto deletion |
 | `jobs:run` | Registering and queueing background jobs |
+| `database` | Having its own tables (`migrations`, `ctx.db`) |
 | `content-types:write` | Declares that it creates or changes content types |
 | `media:read` | Declares that it reads media library items |
 | `settings:read`, `settings:write` | Declares that it reads or changes install settings |
 | `routes:public` | Declares that it exposes HTTP routes that need no login |
 | `*` | Everything (the install review warns about it) |
 
-The first four are enforced. Subscribing without the permission throws at startup:
+The first four, and `database`, are enforced. Subscribing without the permission throws at startup:
 
 ```text
 Plugin "excerpt" needs the "entries:write" permission to subscribe to "entry.beforeCreate" — add it to "permissions" in its manifest
@@ -201,7 +206,7 @@ Keys your plugin adds to `payload.data` are stored with the entry and returned b
 | `options` | For `select`: `[{ "label": "…", "value": … }]` |
 | `required` | Marks the field required |
 
-`password` values are never sent to the browser or written to the audit log. Read settings with `ctx.config()` when you need them rather than caching them at startup, or listen with `ctx.onConfigChange()`, because admins can change them at any time.
+`password` values are stored encrypted, never sent to the browser and never written to the audit log; the plugin reads them in plain text with `ctx.config()`. Read settings with `ctx.config()` when you need them rather than caching them at startup, or listen with `ctx.onConfigChange()`, because admins can change them at any time.
 
 ## Background jobs
 
@@ -291,6 +296,149 @@ onModuleInit() {
 - Throw from `request()` to return a clear error for bad arguments, for example `throw new Error('Missing argument: id')`.
 - Prefer read-only tools. If a tool changes data, make sure the route needs the right access.
 
+## Using core services
+
+A plugin often needs more than hooks: the signed-in user, the database, email, the site's settings. Take them from the plugin SDK, never from KodeCMS's own files. An uploaded plugin can't load those files at all, and the SDK is the list that stays stable between versions.
+
+| From `@nodepress/plugin-sdk` | For |
+|---|---|
+| `PrismaService`, `PrismaModule` | The core database (read core tables; keep your own data in [your own tables](#your-own-tables)) |
+| `JwtAuthGuard`, `OptionalJwtAuthGuard`, `RolesGuard`, `Roles`, `Access` | Routes for signed-in users, roles and [admin modules](#adding-api-routes) |
+| `FullAccessKeyOrJwtGuard`, `ApiKeysModule` | Routes tools call with a full-access API key or a login |
+| `AccessService` | What a role may view or edit |
+| `ContentTypeService`, `ContentTypeModule`, `EntriesService`, `EntriesModule` | Creating content types and writing entries (hooks run as usual) |
+| `MailService` | Sending email through the install's SMTP settings |
+| `AppCacheService`, `AppCacheModule` | The shared cache (Redis when configured) |
+| `RealtimeGateway` | Live events to the admin |
+| `BrandService`, `readSeoSettings`, `readDesignSettings`, `DesignSettingsService`, `DesignModule` | The site's name and logo, its website address, and [Site design](/content/site-design/) |
+| `PLUGIN_CONFIG_SAVER`, `PLUGIN_LICENCES`, `SECRET_MASK` | Lower-level settings and licence access, for plugins that manage them themselves |
+| `env` | The server's settings, read-only |
+
+Import the modules in your plugin's module and inject the services, as with any Nest module:
+
+```ts title="notes.module.ts"
+import { Module } from '@nestjs/common';
+import { PluginContextModule, PrismaModule, EntriesModule } from '@nodepress/plugin-sdk';
+
+@Module({
+  imports: [PluginContextModule.forPlugin(NotesManifest), PrismaModule, EntriesModule],
+  providers: [NotesService],
+  controllers: [NotesController],
+})
+export class NotesModule {}
+```
+
+These are the real services, not copies: plugin code runs inside KodeCMS with its full rights, which is why the Plugins page shows admins what a plugin asks for before they install it.
+
+## Your own tables
+
+A plugin that keeps its own data (orders, bookings, votes) gets its own Postgres schema, `plugin_<id>`, created by the `migrations` in its manifest. It needs the `database` permission.
+
+```ts title="manifest.ts"
+export const NotesManifest: PluginManifest = {
+  id: 'notes',
+  // …
+  permissions: ['database'],
+  migrations: [
+    { id: '001_notes', sql: 'CREATE TABLE notes (id serial PRIMARY KEY, body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())' },
+    { id: '002_notes_pinned', sql: 'ALTER TABLE notes ADD COLUMN pinned boolean NOT NULL DEFAULT false' },
+  ],
+};
+```
+
+- Each migration runs once, in `id` order, before KodeCMS starts, inside a transaction with the plugin's schema as the search path, so plain table names work.
+- Never edit a migration that has run: KodeCMS stores a checksum and refuses a changed one. Add a new migration instead.
+- If a migration fails, only that plugin is switched off (the Plugins page shows why); the site starts normally.
+- Deleting the plugin keeps its data, unless the admin chooses to delete it too.
+
+Query through `ctx.db`, with `$1`, `$2`… for values. Never build SQL from strings.
+
+```ts
+const pinned = await this.ctx.db.query<{ id: number; body: string }>('SELECT id, body FROM notes WHERE pinned = $1', true);
+await this.ctx.db.execute('UPDATE notes SET pinned = false WHERE id = $1', id);
+await this.ctx.db.transaction(async (tx) => {
+  await tx.execute('INSERT INTO notes (body) VALUES ($1)', 'First');
+  await tx.execute('INSERT INTO notes (body) VALUES ($1)', 'Second');
+});
+```
+
+## Admin pages
+
+`adminPages` puts screens in the admin sidebar, under the plugin's name, at `/p/<plugin-id>/<path>`:
+
+```ts title="manifest.ts"
+adminModules: [{ key: 'notes', label: 'Notes', description: 'The team notes board', defaults: { editor: 'edit' } }],
+adminPages: [
+  { path: '', label: 'Notes', icon: 'StickyNote', module: 'notes', script: 'admin/notes.js' },
+  { path: 'settings', label: 'Note settings', script: 'admin/settings.js', hidden: true },
+],
+```
+
+| Key | Meaning |
+|---|---|
+| `path` | Address under `/p/<plugin-id>/`: `''` for the main page, or e.g. `settings` |
+| `label` | Sidebar and page title |
+| `icon` | A Lucide icon name, such as `StickyNote` |
+| `module` | One of the plugin's `adminModules`: roles that can view it see the page. Without one, only admins do. |
+| `script` | The page's file, relative to the package root (`admin/notes.js`) |
+| `hidden` | Leave it out of the sidebar (reached through links) |
+
+A page is one ES module with no imports of its own. Its default export receives the **admin kit** and returns a React component, so the page looks and behaves like the rest of the admin:
+
+```js title="admin/notes.js"
+export default function page(np) {
+  const { React, ui, api, toast } = np;
+  const h = React.createElement;
+
+  return function Notes() {
+    const [notes, setNotes] = React.useState([]);
+    React.useEffect(() => {
+      api.get('/notes').then((res) => setNotes(res.data)).catch((err) => toast.error(np.apiErrorMessage(err, 'Could not load notes')));
+    }, []);
+    return h(ui.Card, { className: 'p-4' }, notes.map((n) => h('p', { key: n.id }, n.body)));
+  };
+}
+```
+
+The kit has `React`, `ui` (buttons, inputs, cards, tables, tabs, dialogs, selects…), `icons`, `api` (the admin's API client, signed in as the current user), `toast`, `apiErrorMessage`, `Link`, `navigate`, `href(path)` for the plugin's own pages, and `plugin`, `page` and `user`. Pages are served only while the plugin is on, and only to users allowed to see them. They run with the signed-in user's rights, so protect the routes they call with guards as usual.
+
+Write pages in TSX if you like, with `import type` only, and compile each to one ES module (`module: ES2020`, `jsx: React`).
+
+## Routes websites call
+
+API routes are closed to other websites' browsers by default (CORS). A plugin whose routes a public website calls directly, such as a shop's cart, lists their first path segment in `browserApi`:
+
+```ts
+browserApi: ['shop'], // /api/shop/… answers any website
+```
+
+Those routes answer every origin, without cookies or login headers, while the plugin is on. Use it only for public, token-based APIs, never for anything that needs a login. A segment that isn't one of the plugin's own controllers is ignored.
+
+## Paid plugins
+
+A manifest `licence` makes the plugin paid:
+
+```ts
+licence: { required: true, trialDays: 14, purchaseUrl: 'https://example.com/buy' },
+```
+
+- **Trial.** The free days start the first time an admin turns the plugin on. The Plugins page shows the trial, where to buy, and a field for the key.
+- **Checking keys.** Register how keys are checked, usually a call to your licence server. Throw when the server can't be reached: KodeCMS then keeps the last answer.
+
+  ```ts
+  this.ctx.licence.verifyWith(async (key) => {
+    const res = await fetch('https://licences.example.com/check', { method: 'POST', body: JSON.stringify({ key, site: process.env.SITE_URL }) });
+    if (!res.ok) throw new Error('Licence server unreachable');
+    const r = await res.json();
+    return { valid: r.valid, expiresAt: r.expiresAt, tier: r.plan, message: r.valid ? `Licensed to ${r.customer}` : 'Key not recognised' };
+  });
+  ```
+
+- **Daily check.** KodeCMS checks the stored key once a day and when it changes. `ctx.licence.status()` gives the result (`trial`, `valid`, `expiring`, `expired`, `invalid` or `unverified`); `onChange()` tells you when it changes.
+- **What a licence controls.** Only updates (a newer version of the package can't be uploaded without a valid key) and a reminder banner for admins. **Never stop the plugin from working because of the licence**, and never block the site's visitors: an expired trial must leave the site running.
+
+The key is stored encrypted. It's never included in a site export.
+
 ## Packaging an uploaded plugin
 
 An uploaded plugin is a zip with this layout:
@@ -299,6 +447,7 @@ An uploaded plugin is a zip with this layout:
 nodepress-plugin.json   the manifest
 dist/index.js           the entry file ("main")
 dist/…                  the rest of your compiled code
+admin/…                 admin page scripts, if any (add "admin" to "files")
 node_modules/…          your own runtime dependencies, if any
 README.md               optional; README, LICENSE and CHANGELOG files are included automatically
 nodepress-plugin.sig    the signature, added by `plugin pack --key`
@@ -330,7 +479,8 @@ nodepress-plugin.sig    the signature, added by `plugin pack --key`
   export { ExcerptManifest as manifest } from './manifest';
   ```
 
-- The exported `manifest` must have the same `id`, `version` and `permissions` as `nodepress-plugin.json`, or the plugin isn't loaded.
+- The exported `manifest` must have the same `id`, `version` and `permissions` as `nodepress-plugin.json`, or the plugin isn't loaded. Its `migrations`, `adminModules`, `adminPages` and `browserApi` are read from the exported `manifest`, not the JSON file.
+- Import everything from KodeCMS through `@nodepress/plugin-sdk` (see [Using core services](#using-core-services)). A `require` of any other KodeCMS file fails when the package loads.
 - Compile to CommonJS with decorators enabled (`experimentalDecorators` and `emitDecoratorMetadata` in `tsconfig.json`), as for any Nest code.
 
 **Dependencies.** The running server provides `@nodepress/plugin-sdk`, every `@nestjs/*` package, `@prisma/client`, `rxjs`, `reflect-metadata`, `class-validator` and `class-transformer`. A plugin always gets the server's copies, even if it bundles its own, so leave them out of the zip and mark them as peer or dev dependencies. Anything else your code needs goes in the zip's `node_modules`.
@@ -353,7 +503,7 @@ export const ENABLED_PLUGINS = [
 ];
 ```
 
-Bundled plugins are enabled on first start. They can import anything from the core, such as its `PrismaService` or its auth guards. They can't be deleted from the admin, and an upload can't use a bundled plugin's id.
+Bundled plugins are enabled on first start. They could import anything from the core, but take what they need from the plugin SDK anyway: then the same code can later ship as an uploaded package. They can't be deleted from the admin, and an upload can't use a bundled plugin's id.
 
 ## Testing it
 

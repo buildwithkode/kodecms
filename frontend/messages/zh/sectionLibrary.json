@@ -1,0 +1,19 @@
+{
+  "button": "添加区块库",
+  "title": "区块库",
+  "description": "现成的页面区块。每个区块都会成为可在任何内容类型中使用的组件，并由您的网站显示。",
+  "added": "已添加",
+  "addTo": "同时添加到内容类型",
+  "addToHelp": "添加一个字段，让编辑者叠放这些区块来搭建页面。也可以跳过，以后自己把区块加入字段。",
+  "noType": "不添加到内容类型",
+  "fieldName": "字段名称",
+  "fieldInvalid": "请使用小写字母、数字和下划线",
+  "fieldTaken": "此内容类型已有名为 {name} 的字段",
+  "allAdded": "所有区块都已添加。",
+  "install": "添加区块",
+  "cancel": "取消",
+  "done": "{count, plural, =0 {没有新区块，全部已添加} other {已添加 # 个区块}}",
+  "doneWithField": "{count, plural, =0 {已为 {type} 添加 Sections 字段} other {已为 {type} 添加 # 个区块和 Sections 字段}}",
+  "loadFailed": "无法加载区块库",
+  "failed": "无法添加区块库"
+}

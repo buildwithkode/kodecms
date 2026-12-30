@@ -5,8 +5,11 @@
 for (const [k, v] of Object.entries(process.env)) if (k.startsWith('KODECMS_') && v !== undefined) process.env['NODEPRESS_' + k.slice(8)] = v;
 
 const argv = process.argv.slice(2);
+// `--ref <tag|branch>` (or --ref=…): its value is not a project name.
+const refIndex = argv.indexOf('--ref');
+const refValue = refIndex !== -1 ? argv[refIndex + 1] : (argv.find((a) => a.startsWith('--ref=')) || '').slice(6) || undefined;
 const flags = argv.filter((a) => a.startsWith('-'));
-const positionals = argv.filter((a) => !a.startsWith('-'));
+const positionals = argv.filter((a, i) => !a.startsWith('-') && !(refIndex !== -1 && i === refIndex + 1));
 
 const outFlagIndex = argv.findIndex((a) => a === '--out' || a === '-o');
 const outValue = outFlagIndex !== -1 ? argv[outFlagIndex + 1] : undefined;
@@ -18,6 +21,7 @@ const opts = {
   docker: flags.includes('--docker'),
   sentry: flags.includes('--sentry'),
   install: !flags.includes('--no-install'),
+  ref: refValue,
   out: outValue,
 };
 
@@ -29,6 +33,7 @@ const HELP = `
     npx kodecms <project-name> --docker             Scaffold with Docker (Postgres + Redis + nginx)
     npx kodecms <project-name> --sentry             Include Sentry error tracking
     npx kodecms <project-name> --no-install         Skip npm install (run it yourself later)
+    npx kodecms <project-name> --ref <tag|branch>   Start from that release or branch instead of the latest release
     npx kodecms upgrade [version] [--dry-run]       Update this project's code to a newer release (default: latest)
     npx kodecms upgrade --from <version>            First upgrade of a project created before nodepress.json existed
     npx kodecms generate:types [--out <path>]       Generate TypeScript interfaces from Content Types

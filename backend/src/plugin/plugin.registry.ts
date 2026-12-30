@@ -1,6 +1,10 @@
 import { Injectable, Logger, Type } from '@nestjs/common';
 import * as semver from 'semver';
 import { isKnownPermission } from './plugin-permissions';
+import { openPluginConfig } from './plugin-secrets';
+import type { PluginMigration } from './plugin-migrations';
+import type { PluginAdminPage } from './plugin-admin-pages';
+import type { PluginLicenceSpec } from './plugin-licence';
 
 /** The running KodeCMS version (all manifests carry the same version). */
 export const NODEPRESS_VERSION: string = require('../../package.json').version;
@@ -46,6 +50,29 @@ export interface PluginManifest {
     description?: string;
     defaults?: Partial<Record<'editor' | 'contributor' | 'viewer', 'none' | 'view' | 'edit'>>;
   }>;
+  /**
+   * SQL migrations for the plugin's own tables (needs the `database` permission).
+   * They run once each, in id order, at startup, inside the plugin's own Postgres
+   * schema — see plugin-migrations.ts. Never edit one after it has run: add another.
+   */
+  migrations?: PluginMigration[];
+  /** A paid plugin: ask for a licence key (with a free trial) — see plugin-licence.ts. */
+  licence?: PluginLicenceSpec;
+  /** Screens the plugin adds to the admin, at /p/<id>/<path> — see plugin-admin-pages.ts. */
+  adminPages?: PluginAdminPage[];
+  /**
+   * First path segments of this plugin's own routes that any website may call
+   * from the browser (`['shop']` → /api/shop/…): answered with
+   * `Access-Control-Allow-Origin: *` and never with cookies, while the plugin is
+   * on. Only for public, token-based APIs — never for anything that uses a login.
+   * A segment that isn't one of the plugin's own controllers is ignored.
+   */
+  browserApi?: string[];
+  /**
+   * Bundled plugins only: the absolute folder adminPages' scripts are relative to,
+   * usually path.join(__dirname, '..') (uploaded packages use their own files).
+   */
+  adminDir?: string;
 }
 
 export interface RegisteredPlugin {
@@ -60,6 +87,8 @@ export interface RegisteredPlugin {
   incompatible?: string;
   /** Why an uploaded package isn't running (it stays disabled), if any. */
   loadError?: string;
+  /** Where an uploaded package was unpacked (its admin page scripts live there). */
+  dir?: string;
 }
 
 /** Why a registered plugin can't be enabled, or undefined when it can. */
@@ -196,7 +225,8 @@ export class PluginRegistry {
         if (configObj && typeof configObj === 'object') {
           plugin.config = {
             ...(plugin.manifest.defaultConfig || {}),
-            ...configObj,
+            // Secrets are stored sealed; plugins get them opened.
+            ...openPluginConfig(plugin.manifest, configObj),
           };
         }
       }

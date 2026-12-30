@@ -5,7 +5,9 @@ import { env } from '../config/env';
  * Official KodeCMS / KodeCMS Pro keys go here (public keys only — base64url
  * of the raw Ed25519 key, as printed by `create-kodecms-app plugin keygen`).
  */
-export const BUILTIN_TRUSTED_KEYS: string[] = [];
+export const BUILTIN_TRUSTED_KEYS: string[] = [
+  'uoe400caGXL-Z1PbuVkHevtfnErFQl3GY0i0QgVlqu4', // BuildWithKode's official plugins
+];
 
 export interface PluginUploadSettings {
   mode: 'signed' | 'unsigned' | 'off';

@@ -53,6 +53,7 @@
     "settings": "Email and storage settings",
     "seo": "SEO settings",
     "consent": "Cookie consent",
+    "design": "Site design",
     "roles": "Custom roles",
     "permissions": "Permissions",
     "roleAccess": "Module access",

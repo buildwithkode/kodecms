@@ -32,6 +32,8 @@ export interface StarterTemplate {
   entries: TemplateEntry[];
 }
 
+import { sectionsField } from './section-library';
+
 const text = (name: string, label: string, extra: Record<string, any> = {}) => ({ name, label, type: 'text', ...extra });
 const one = (name: string, label: string, to: string) => ({
   name, label, type: 'relation', options: { relatedContentType: to, cardinality: 'one' },
@@ -44,7 +46,7 @@ const reverse = (name: string, label: string, from: string, mappedBy: string) =>
 });
 
 /**
- * A website's pages: each one a list of sections (a flexible field) that the site
+ * A website's pages: each one a list of sections (the section library's flexible field) that the site
  * draws by section type, so editors can add, duplicate and publish pages without
  * a code change. Shown at /<slug> — the Next.js starter's app/[slug] and
  * components/Sections.tsx draw these layouts.
@@ -57,41 +59,8 @@ const PAGE_TYPE: TemplateContentType = {
   reservedSlugs: ['posts', 'api'],
   schema: [
     text('title', 'Title', { required: true }),
-    {
-      name: 'sections',
-      label: 'Sections',
-      type: 'flexible',
-      options: {
-        layouts: [
-          {
-            name: 'hero',
-            label: 'Hero',
-            fields: [text('heading', 'Heading'), { name: 'subheading', label: 'Subheading', type: 'textarea' }, { name: 'button', label: 'Button', type: 'link' }, { name: 'image', label: 'Image', type: 'image' }],
-          },
-          { name: 'text', label: 'Text', fields: [text('heading', 'Heading'), { name: 'body', label: 'Body', type: 'richtext' }] },
-          {
-            name: 'image_text',
-            label: 'Image and text',
-            fields: [
-              text('heading', 'Heading'),
-              { name: 'body', label: 'Body', type: 'richtext' },
-              { name: 'image', label: 'Image', type: 'image' },
-              text('image_alt', 'Image description'),
-              { name: 'image_side', label: 'Image side', type: 'select', options: { choices: ['left', 'right'] } },
-            ],
-          },
-          { name: 'cta', label: 'Call to action', fields: [text('heading', 'Heading'), { name: 'text', label: 'Text', type: 'textarea' }, { name: 'button', label: 'Button', type: 'link' }] },
-          {
-            name: 'faq',
-            label: 'Questions',
-            fields: [
-              text('heading', 'Heading'),
-              { name: 'items', label: 'Questions', type: 'repeater', options: { subFields: [text('question', 'Question'), { name: 'answer', label: 'Answer', type: 'richtext' }] } },
-            ],
-          },
-        ],
-      },
-    },
+    // Every section of the library (section-library.ts), created as components when the template is applied.
+    sectionsField(),
   ],
 };
 
@@ -240,7 +209,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
     id: 'website',
     name: 'Website',
-    description: 'Pages built from sections (hero, text, image and text, call to action, questions), each at its own address.',
+    description: 'Pages built from ready-made sections (hero, text, image and text, features, testimonials, questions, call to action, gallery), each at its own address.',
     contentTypes: [PAGE_TYPE],
     entries: [
       {
@@ -251,6 +220,16 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
           sections: [
             { _layout: 'hero', heading: 'Welcome', subheading: 'This page is built from sections in KodeCMS.', button: { url: '/about', title: 'About us' } },
             { _layout: 'text', heading: 'Edit me', body: '<p>Open <strong>Pages → Home</strong> in KodeCMS to change, add or reorder these sections.</p>' },
+            {
+              _layout: 'features',
+              heading: 'Why sections',
+              columns: '3',
+              items: [
+                { title: 'No code', text: 'Pick a section, fill it in, publish.' },
+                { title: 'Any order', text: 'Drag sections up and down on a page.' },
+                { title: 'Your look', text: 'Colours and fonts come from Site design.' },
+              ],
+            },
             { _layout: 'cta', heading: 'Need another page?', text: 'Duplicate this one, change its slug and publish it.', button: { url: '/about', title: 'See an example' } },
           ],
         },

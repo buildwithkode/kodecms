@@ -45,6 +45,11 @@ const manifestSchema = z.object({
   defaultConfig: z.record(z.string(), z.any()).optional(),
   nodepress: z.string().refine((r) => !!semver.validRange(r), 'nodepress must be a semver range, e.g. ^1.6.0'),
   main: z.string().default('dist/index.js'),
+  licence: z.object({
+    required: z.boolean(),
+    trialDays: z.number().int().min(0).max(365).optional(),
+    purchaseUrl: z.string().url().optional(),
+  }).optional(),
 });
 
 export type PackageManifest = PluginManifest & { main: string; nodepress: string };

@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { usePlugins } from '../../context/PluginContext';
+import { pluginIcon, pluginPageHref } from '@/lib/plugin-admin-kit';
+import { LicenceBanner } from '@/components/LicenceBanner';
 import { useBrand } from '../../context/BrandContext';
 import { PluginInitializer } from '@/components/PluginInitializer';
 import { canContent, canView, moduleForPath } from '@/lib/access';
@@ -33,7 +35,7 @@ import {
   Puzzle,
   Code2,
   Loader2,
-  Palette,
+  Palette, Paintbrush,
   Menu,
   X, ListChecks, Languages, Package, Mail, Signpost, Blocks, UserCog, ListOrdered, ArrowLeftRight, SearchCheck, Cookie,
   BookOpen, PanelsTopLeft } from 'lucide-react';
@@ -75,6 +77,7 @@ const ALL_NAV_GROUPS: Array<{
     key: 'website',
     labelKey: 'website',
     items: [
+      { href: '/design',    labelKey: 'design',    icon: Paintbrush },
       { href: '/seo',       labelKey: 'seo',       icon: SearchCheck },
       { href: '/redirects', labelKey: 'redirects', icon: Signpost },
       { href: '/consent',   labelKey: 'consent',   icon: Cookie },
@@ -139,7 +142,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // skipped on the loading render and ran on the next one, producing React's
   // "change in the order of Hooks" error.)
   const { user, loading, logout } = useAuth();
-  const { navItems: pluginNavItems } = usePlugins();
+  const { navItems: pluginNavItems, adminPages } = usePlugins();
   const { brand } = useBrand();
   const router = useRouter();
   const pathname = usePathname();
@@ -208,19 +211,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const baseGroups: NavGroup[] = [...builtGroups.slice(0, contentAt + 1), siteLayoutGroup, ...builtGroups.slice(contentAt + 1)]
     .filter((g) => g.items.length > 0);
 
+  // Plugin admin pages (manifest adminPages): one group per plugin, pages the role may see
+  const pluginPageGroups: NavGroup[] = [];
+  for (const page of adminPages) {
+    if (page.hidden || !(page.module ? canView(user, page.module) : user.role === 'admin')) continue;
+    let group = pluginPageGroups.find((g) => g.key === `plugin:${page.pluginId}`);
+    if (!group) pluginPageGroups.push(group = { key: `plugin:${page.pluginId}`, label: page.pluginName, items: [] });
+    group.items.push({ href: pluginPageHref(page.pluginId, page.path), label: page.label, icon: pluginIcon(page.icon) });
+  }
+  const withPluginPages: NavGroup[] = [...baseGroups.slice(0, 1), ...pluginPageGroups, ...baseGroups.slice(1)];
+
   // Merge plugin-contributed nav items into a 'Plugins' group
   const pluginItems = pluginNavItems.filter((item) =>
     item.adminOnly ? user.role === 'admin' : !item.module || canView(user, item.module));
   const allNavGroups: NavGroup[] = pluginItems.length > 0
     ? [
-        ...baseGroups,
+        ...withPluginPages,
         {
           key: 'plugins',
           label: t('groups.plugins'),
           items: pluginItems.map((item) => ({ ...item, icon: item.icon ?? Puzzle })),
         },
       ]
-    : baseGroups;
+    : withPluginPages;
 
   const handleLogout = () => {
     logout();
@@ -366,6 +379,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         {/* overflow-x-clip, not -auto: any other overflow makes this a scroll box, and side panes (position: sticky) would stick to it instead of the window. */}
         <div className="flex-1 bg-muted/20 p-3 sm:p-4 md:p-6 min-w-0 overflow-x-clip">
+          <LicenceBanner />
           <ErrorBoundary label={pageTitle}>
             {children}
           </ErrorBoundary>

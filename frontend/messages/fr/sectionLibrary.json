@@ -1,0 +1,19 @@
+{
+  "button": "Ajouter la bibliothèque de sections",
+  "title": "Bibliothèque de sections",
+  "description": "Des sections de page prêtes à l'emploi. Chacune devient un composant utilisable dans tout type de contenu, et votre site l'affiche.",
+  "added": "Ajoutée",
+  "addTo": "Ajouter aussi à un type de contenu",
+  "addToHelp": "Ajoute un champ qui permet d'empiler ces sections pour construire une page. Vous pouvez passer cette étape et ajouter les sections vous-même plus tard.",
+  "noType": "Ne pas ajouter à un type de contenu",
+  "fieldName": "Nom du champ",
+  "fieldInvalid": "Utilisez des minuscules, des chiffres et des tirets bas",
+  "fieldTaken": "Ce type de contenu a déjà un champ nommé {name}",
+  "allAdded": "Toutes les sections sont déjà ajoutées.",
+  "install": "Ajouter les sections",
+  "cancel": "Annuler",
+  "done": "{count, plural, =0 {Aucune nouvelle section ; toutes étaient déjà ajoutées} one {# section ajoutée} other {# sections ajoutées}}",
+  "doneWithField": "{count, plural, =0 {Champ Sections ajouté à {type}} one {# section et un champ Sections ajoutés à {type}} other {# sections et un champ Sections ajoutés à {type}}}",
+  "loadFailed": "Impossible de charger la bibliothèque de sections",
+  "failed": "Impossible d'ajouter la bibliothèque de sections"
+}

@@ -4,6 +4,10 @@ import { PluginHookBus, HookHandler, FilterHandler } from './plugin-hook-bus';
 import { EVENT_PERMISSIONS } from './plugin-permissions';
 import { JobsService, JobHandler, EnqueueOptions } from '../jobs/jobs.service';
 import { registerPluginMcpTool, PluginMcpTool } from '../mcp/mcp-plugin-tools';
+import { PLUGIN_CONFIG_SAVER, PLUGIN_LICENCES, PluginConfigSaver, PluginLicenceStore } from './plugin-tokens';
+import type { LicenceHooks, LicenceStatus, LicenceVerifier } from './plugin-licence';
+import { PrismaService } from '../prisma/prisma.service';
+import { pluginSchemaName, quoteIdent } from './plugin-migrations';
 
 /** Injection token for a plugin's own PluginContext. */
 export const PLUGIN_CONTEXT = Symbol('NODEPRESS_PLUGIN_CONTEXT');
@@ -11,6 +15,38 @@ const PLUGIN_MANIFEST = Symbol('NODEPRESS_PLUGIN_MANIFEST');
 
 /** `@InjectPluginContext() ctx: PluginContext` in a plugin's providers. */
 export const InjectPluginContext = () => Inject(PLUGIN_CONTEXT);
+
+export interface PluginLicence {
+  /** How keys are checked, usually a call to the seller's licence server. Throw when it can't be reached. */
+  verifyWith(verifier: LicenceVerifier, hooks?: LicenceHooks): void;
+  /** The current status, or null when the manifest asks for no licence. */
+  status(): LicenceStatus | null;
+  /** Called after every change (key added or removed, daily check). Returns an unsubscribe function. */
+  onChange(listener: (status: LicenceStatus) => void): () => void;
+  /** The stored key (e.g. to download updates), or null. */
+  key(): string | null;
+  /** Store a key, checked with verifyWith's verifier (a rejected key throws). For a plugin's own settings screen or moving an old key over. */
+  setKey(key: string): Promise<LicenceStatus>;
+  removeKey(): Promise<LicenceStatus>;
+}
+
+/** Queries against a plugin's own tables. Unqualified names resolve to its schema first. */
+export interface PluginDbQueries {
+  /** Rows of a SELECT (or of a statement with RETURNING). Use $1, $2… for values — never string-build SQL. */
+  query<T = Record<string, any>>(sql: string, ...params: unknown[]): Promise<T[]>;
+  /** Run a statement; resolves to the number of rows it changed. */
+  execute(sql: string, ...params: unknown[]): Promise<number>;
+}
+
+/** A plugin's own tables, created by its manifest's migrations (needs the `database` permission). */
+export interface PluginDatabase extends PluginDbQueries {
+  /** The plugin's Postgres schema, e.g. "plugin_my_plugin". */
+  readonly schema: string;
+  /** A fully qualified, quoted table name, e.g. "plugin_my_plugin"."notes". */
+  table(name: string): string;
+  /** Several queries in one transaction: all or nothing. */
+  transaction<T>(fn: (tx: PluginDbQueries) => Promise<T>): Promise<T>;
+}
 
 export interface HookOptions {
   /** Lower runs earlier. Default 10. */
@@ -33,6 +69,13 @@ export interface PluginContext {
   /** Called with the new settings whenever an admin saves them. */
   onConfigChange(listener: (config: Record<string, any>) => void): void;
   /**
+   * Save some of this plugin's own settings (e.g. a licence key it was given),
+   * the same way the admin's settings form does: password-type values are
+   * stored sealed, the change is audited, and onConfigChange listeners run.
+   * Resolves to the settings as the plugin now sees them.
+   */
+  saveConfig(changes: Record<string, any>): Promise<Record<string, any>>;
+  /**
    * Subscribe to a core event (see PluginEvents). Needs the matching permission
    * in the manifest — e.g. entry.beforeCreate needs `entries:write` — or this
    * throws at startup. Throw PluginVetoError from a before-hook to reject the write.
@@ -40,6 +83,14 @@ export interface PluginContext {
   on<T = any>(event: string, handler: HookHandler<T>, options?: HookOptions): void;
   /** Add a filter to a named pipeline (see core docs for the filters the core applies). */
   addFilter<T = any>(name: string, handler: FilterHandler<T>, options?: HookOptions): void;
+  /**
+   * The plugin's licence (manifest `licence: { required: true }`). Register how
+   * keys are checked with verifyWith(); read status() for admin messages only —
+   * never stop the plugin from working because of it (see plugin-licence.ts).
+   */
+  readonly licence: PluginLicence;
+  /** The plugin's own tables (see `migrations` in the manifest). Needs `database`. */
+  readonly db: PluginDatabase;
   /** Background jobs, namespaced as "<plugin-id>.<type>". Needs `jobs:run`. */
   readonly jobs: {
     register(type: string, handler: JobHandler): void;
@@ -65,6 +116,9 @@ class PluginContextImpl implements PluginContext {
     private readonly registry: PluginRegistry,
     private readonly hookBus: PluginHookBus,
     jobsService: JobsService | null,
+    private readonly plugins: PluginConfigSaver | null = null,
+    private readonly prisma: PrismaService | null = null,
+    private readonly licences: PluginLicenceStore | null = null,
   ) {
     this.logger = new Logger(`Plugin:${manifest.id}`);
     const jobType = (type: string) => `${manifest.id}.${type}`;
@@ -89,6 +143,33 @@ class PluginContextImpl implements PluginContext {
     return this.manifest.id;
   }
 
+  get licence(): PluginLicence {
+    const store = this.licences;
+    const id = this.id;
+    return {
+      verifyWith: (verifier, hooks) => { store?.register(id, verifier, hooks); },
+      status: () => store?.status(id) ?? null,
+      onChange: (listener) => store?.onChange(id, listener) ?? (() => undefined),
+      key: () => store?.key(id) ?? null,
+      setKey: async (key) => {
+        if (!store) throw new Error('Licences are not available');
+        return store.setKey(id, key, `plugin:${id}`);
+      },
+      removeKey: async () => {
+        if (!store) throw new Error('Licences are not available');
+        return store.removeKey(id, `plugin:${id}`);
+      },
+    };
+  }
+
+  private database?: PluginDatabase;
+
+  get db(): PluginDatabase {
+    this.requirePermission('database', 'use its own database tables');
+    if (!this.prisma) throw new Error('The database is not available');
+    return (this.database ??= makePluginDatabase(this.prisma, pluginSchemaName(this.id)));
+  }
+
   isEnabled() {
     return this.registry.isEnabled(this.id);
   }
@@ -99,6 +180,12 @@ class PluginContextImpl implements PluginContext {
 
   onConfigChange(listener: (config: Record<string, any>) => void) {
     this.registry.onConfigChange(this.id, listener);
+  }
+
+  async saveConfig(changes: Record<string, any>) {
+    if (!this.plugins) throw new Error('Plugin settings can only be saved while the app is running');
+    await this.plugins.updatePluginConfig(this.id, changes, `plugin:${this.id}`);
+    return this.config();
   }
 
   on<T>(event: string, handler: HookHandler<T>, options: HookOptions = {}) {
@@ -119,6 +206,30 @@ class PluginContextImpl implements PluginContext {
       );
     }
   }
+}
+
+/**
+ * Every call runs in a transaction that first sets `search_path` to the plugin's
+ * schema (then public), so plugins write `SELECT * FROM notes`, not the
+ * qualified name. A single query costs one short transaction; group related
+ * writes with transaction(). Exported for tests.
+ */
+export function makePluginDatabase(prisma: PrismaService, schema: string): PluginDatabase {
+  const scoped = <T>(fn: (tx: PluginDbQueries) => Promise<T>) =>
+    prisma.$transaction(async (tx: any) => {
+      await tx.$executeRawUnsafe(`SET LOCAL search_path TO ${quoteIdent(schema)}, public`);
+      return fn({
+        query: (sql, ...params) => tx.$queryRawUnsafe(sql, ...params),
+        execute: (sql, ...params) => tx.$executeRawUnsafe(sql, ...params),
+      });
+    });
+  return {
+    schema,
+    table: (name) => `${quoteIdent(schema)}.${quoteIdent(name)}`,
+    query: (sql, ...params) => scoped((tx) => tx.query(sql, ...params)),
+    execute: (sql, ...params) => scoped((tx) => tx.execute(sql, ...params)),
+    transaction: (fn) => scoped(fn),
+  };
 }
 
 /**
@@ -150,9 +261,9 @@ export class PluginContextModule {
         { provide: PLUGIN_MANIFEST, useValue: manifest },
         {
           provide: PLUGIN_CONTEXT,
-          inject: [PLUGIN_MANIFEST, PluginRegistry, PluginHookBus, { token: JobsService, optional: true }],
-          useFactory: (m: PluginManifest, registry: PluginRegistry, hookBus: PluginHookBus, jobs: JobsService | null) =>
-            new PluginContextImpl(m, registry, hookBus, jobs ?? null),
+          inject: [PLUGIN_MANIFEST, PluginRegistry, PluginHookBus, { token: JobsService, optional: true }, { token: PLUGIN_CONFIG_SAVER, optional: true }, { token: PrismaService, optional: true }, { token: PLUGIN_LICENCES, optional: true }],
+          useFactory: (m: PluginManifest, registry: PluginRegistry, hookBus: PluginHookBus, jobs: JobsService | null, plugins: PluginConfigSaver | null, prisma: PrismaService | null, licences: PluginLicenceStore | null) =>
+            new PluginContextImpl(m, registry, hookBus, jobs ?? null, plugins ?? null, prisma ?? null, licences ?? null),
         },
       ],
       exports: [PLUGIN_CONTEXT],

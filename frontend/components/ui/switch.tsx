@@ -8,14 +8,21 @@ interface SwitchProps {
   id?: string
   disabled?: boolean
   className?: string
+  /** A switch with no visible <label for> needs one of these to have a name. */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  "aria-describedby"?: string
 }
 
-function Switch({ checked, onCheckedChange, id, disabled, className }: SwitchProps) {
+function Switch({ checked, onCheckedChange, id, disabled, className, ...aria }: SwitchProps) {
   return (
     <button
       type="button"
       role="switch"
       id={id}
+      aria-label={aria["aria-label"]}
+      aria-labelledby={aria["aria-labelledby"]}
+      aria-describedby={aria["aria-describedby"]}
       aria-checked={checked}
       disabled={disabled}
       onClick={() => !disabled && onCheckedChange(!checked)}

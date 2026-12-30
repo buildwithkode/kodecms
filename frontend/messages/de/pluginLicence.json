@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "Lizenziert",
+    "expiring": "Lizenz endet bald",
+    "trial": "Kostenlose Testphase",
+    "expired": "Lizenz erforderlich",
+    "invalid": "Lizenz ungültig",
+    "unverified": "Lizenz noch nicht geprüft"
+  },
+  "expires": "Endet am {date}",
+  "stillWorks": "Das Plugin funktioniert weiter; nur Updates sind pausiert.",
+  "lastError": "Letzte Prüfung fehlgeschlagen: {reason}",
+  "enterKey": "Lizenzschlüssel eingeben",
+  "changeKey": "Schlüssel ändern",
+  "checkNow": "Jetzt prüfen",
+  "removeKey": "Schlüssel entfernen",
+  "buy": "Lizenz kaufen",
+  "dialogTitle": "Lizenzschlüssel für {name}",
+  "dialogHint": "Fügen Sie den Schlüssel aus Ihrer Kauf-E-Mail ein. Er wird beim Anbieter geprüft und verschlüsselt gespeichert.",
+  "keyLabel": "Lizenzschlüssel",
+  "cancel": "Abbrechen",
+  "save": "Schlüssel speichern",
+  "saved": "Lizenzschlüssel gespeichert",
+  "removed": "Lizenzschlüssel entfernt",
+  "checked": "Lizenz geprüft",
+  "notChecked": "Gespeichert, konnte aber nicht geprüft werden: {reason}",
+  "failed": "Die Lizenz konnte nicht aktualisiert werden",
+  "banner": "{name}: {message}",
+  "bannerAction": "Lizenzen verwalten",
+  "bannerDismiss": "Ausblenden"
+}

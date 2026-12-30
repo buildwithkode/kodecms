@@ -241,6 +241,10 @@
           "label": "ブランド",
           "description": "名前、ロゴ、色"
         },
+        "design": {
+          "label": "サイトデザイン",
+          "description": "ウェブサイトのロゴ、色、フォント、レイアウト"
+        },
         "consent": {
           "label": "Cookie の同意",
           "description": "Cookie バナー、Google Analytics、Tag Manager"

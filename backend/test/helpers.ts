@@ -1,4 +1,7 @@
 import { INestApplication, Module, ValidationPipe } from '@nestjs/common';
+import { corsOptionsDelegate } from '../src/common/cors-origin';
+import { PluginRouteOwners } from '../src/plugin/plugin-enabled.guard';
+import { PluginRegistry } from '../src/plugin/plugin.registry';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as express from 'express';
 import cookieParser = require('cookie-parser');
@@ -48,12 +51,18 @@ export async function createTestApp(opts: { reloadPlugins?: boolean } = {}): Pro
   app.use(express.json({ limit: '1mb', verify: keepRawBody }));
   app.use(express.urlencoded({ extended: true, limit: '500kb' }));
   app.use(cookieParser());
+  app.enableCors(corsOptionsDelegate(() => app.get(PluginRouteOwners).browserApiPrefixes(app.get(PluginRegistry))) as any);
 
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
   app.setGlobalPrefix('api');
   await app.init();
+  // Listen on 127.0.0.1 now instead of letting supertest listen on every
+  // address per request. On macOS a server on "::" can share a port number
+  // with another 127.0.0.1 listener (e.g. a test's webhook receiver), and
+  // requests to 127.0.0.1 then reach that other server: random 404s.
+  await app.listen(0, '127.0.0.1');
   return app;
 }
 
@@ -87,6 +96,13 @@ export async function cleanDatabase(app: INestApplication) {
   await prisma.$executeRawUnsafe(`DELETE FROM "components"`);
   await prisma.$executeRawUnsafe(`DELETE FROM "redirects"`);
   await prisma.$executeRawUnsafe(`DELETE FROM "choice_lists"`);
+  // Plugins' own tables (plugin_<id> schemas): emptied, not dropped — their migrations already ran.
+  await prisma.$executeRawUnsafe(`
+    DO $$ DECLARE t record; BEGIN
+      FOR t IN SELECT schemaname, tablename FROM pg_tables WHERE schemaname LIKE 'plugin\\_%' LOOP
+        EXECUTE format('TRUNCATE %I.%I RESTART IDENTITY CASCADE', t.schemaname, t.tablename);
+      END LOOP;
+    END $$`);
   await app.get(AccessService).invalidate();
 }
 

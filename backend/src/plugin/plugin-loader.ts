@@ -6,6 +6,8 @@ import { PluginManifest } from './plugin.registry';
 import { ENABLED_PLUGINS } from './plugins.config';
 import { inspectPackage, PackageManifest } from './plugin-package';
 import { pluginUploadSettings } from './plugin-upload.settings';
+import { runPluginMigrations } from './plugin-migrations';
+import { adminPageProblems } from './plugin-admin-pages';
 
 /**
  * Loads the plugins this instance runs: the bundled ones from plugins.config.ts
@@ -88,7 +90,7 @@ function unpack(base: string, manifest: PackageManifest, sha256: string, files: 
 const samePermissions = (a: string[] = [], b: string[] = []) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 /** Require a package's entry and check it exports what its manifest says. */
-function requireEntry(dir: string, manifest: PackageManifest): Type<any> {
+function requireEntry(dir: string, manifest: PackageManifest): { module: Type<any>; code?: PluginManifest } {
   const exported = require(path.join(dir, manifest.main));
   const api = exported?.module ? exported : exported?.default;
   if (typeof api?.module !== 'function') {
@@ -98,7 +100,7 @@ function requireEntry(dir: string, manifest: PackageManifest): Type<any> {
   if (code && (code.id !== manifest.id || code.version !== manifest.version || !samePermissions(code.permissions, manifest.permissions))) {
     throw new Error('The manifest exported by the code differs from nodepress-plugin.json (id, version or permissions)');
   }
-  return api.module;
+  return { module: api.module, code };
 }
 
 export interface PackageRow {
@@ -151,8 +153,24 @@ export function loadPackages(rows: PackageRow[], opts: { dir: string; bundledIds
     try {
       const dir = unpack(opts.dir, pkg.manifest, pkg.sha256, pkg.files);
       keep.add(path.basename(dir));
-      const mod = requireEntry(dir, pkg.manifest);
-      out.push({ manifest, module: mod, source: 'uploaded', sha256: row.sha256, dir });
+      const { module: mod, code } = requireEntry(dir, pkg.manifest);
+      // Migrations, admin areas, admin pages and browser routes come from the manifest the code exports.
+      const withCode: PluginManifest = { ...manifest };
+      if (code?.migrations) withCode.migrations = code.migrations;
+      if (code?.adminModules) withCode.adminModules = code.adminModules;
+      if (code?.browserApi) {
+        if (!Array.isArray(code.browserApi) || !code.browserApi.every((s) => typeof s === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(s))) {
+          throw new Error('Invalid browserApi: a list of route segments such as "shop"');
+        }
+        withCode.browserApi = code.browserApi;
+      }
+      if (code?.adminPages) {
+        const problems = adminPageProblems(code.adminPages, code.adminModules);
+        if (problems.length) throw new Error(`Invalid admin pages: ${problems.join('; ')}`);
+        withCode.adminPages = code.adminPages;
+      }
+      delete withCode.adminDir; // bundled plugins only
+      out.push({ manifest: withCode, module: mod, source: 'uploaded', sha256: row.sha256, dir });
       logger.log(`Loaded uploaded plugin ${manifest.id}@${manifest.version}`);
     } catch (err: any) {
       out.push(broken(manifest, `Failed to load: ${err?.message || err}`));
@@ -185,6 +203,9 @@ export function loadPlugins(): Promise<LoadedPlugin[]> {
       }
     } catch (err: any) {
       logger.warn(`Uploaded plugins not loaded: ${err?.message || err}`);
+    }
+    try {
+      await migratePlugins(prisma, list);
     } finally {
       await prisma.$disconnect().catch(() => undefined);
     }
@@ -192,6 +213,34 @@ export function loadPlugins(): Promise<LoadedPlugin[]> {
     return list;
   })();
   return loaded;
+}
+
+/**
+ * Run each loaded plugin's pending migrations before Nest starts, so its tables
+ * exist when its providers do. A plugin whose migrations fail (or that ships
+ * migrations without the `database` permission) is listed with the error and
+ * not loaded; the others start normally. Exported for tests.
+ */
+export async function migratePlugins(prisma: PrismaClient, list: LoadedPlugin[]): Promise<void> {
+  for (const p of list) {
+    const migrations = p.manifest.migrations;
+    if (!p.module || !migrations?.length) continue;
+    const declared = p.manifest.permissions ?? [];
+    if (!declared.includes('database') && !declared.includes('*')) {
+      p.module = null;
+      p.loadError = 'It ships database migrations but not the "database" permission';
+      logger.warn(`Plugin "${p.manifest.id}" not loaded: ${p.loadError}`);
+      continue;
+    }
+    try {
+      const applied = await runPluginMigrations(prisma, p.manifest.id, migrations);
+      if (applied.length) logger.log(`Plugin "${p.manifest.id}": ran migrations ${applied.join(', ')}`);
+    } catch (err: any) {
+      p.module = null;
+      p.loadError = `Its database migrations failed — ${String(err?.message || err).slice(0, 500)}`;
+      logger.error(`Plugin "${p.manifest.id}" not loaded: ${p.loadError}`);
+    }
+  }
 }
 
 /** The plugins this process loaded (bundled only until loadPlugins() has run). */

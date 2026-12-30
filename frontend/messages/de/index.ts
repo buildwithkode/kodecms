@@ -22,5 +22,9 @@ import choiceLists from './choiceLists.json';
 import siteTransfer from './siteTransfer.json';
 import seo from './seo.json';
 import consent from './consent.json';
+import design from './design.json';
+import sectionLibrary from './sectionLibrary.json';
+import pluginPages from './pluginPages.json';
+import pluginLicence from './pluginLicence.json';
 
-export default { common, nav, auth, dashboard, contentTypes, entries, entryEditor, releases, media, forms, users, developer, settings, errors, roles, components, importer, redirects, preview, choiceLists, siteTransfer, seo, consent };
+export default { common, nav, auth, dashboard, contentTypes, entries, entryEditor, releases, media, forms, users, developer, settings, errors, roles, components, importer, redirects, preview, choiceLists, siteTransfer, seo, consent, design, sectionLibrary, pluginPages, pluginLicence };

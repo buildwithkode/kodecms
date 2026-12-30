@@ -42,7 +42,7 @@ Services, case studies, team, testimonials and flexible landing pages.
 | `team_member` (Team member) | `name` (required), `role`, `photo` (image), `bio` |
 | `project` (Case study) | `title` (required), `client`, `summary`, `body` (rich text), `cover` (image), `services` (relation, many) |
 | `testimonial` (Testimonial) | `quote` (required), `person`, `company` |
-| `page` (Page) | `title` (required), `sections`: a [flexible field](/content-modeling/nested-fields/#flexible) with the layouts `hero` (heading, subheading, button, image), `text` (heading, body), `image_text` (heading, body, image, image description, image side), `cta` (heading, text, button) and `faq` (heading, questions with answers). Buttons are [Link fields](/content-modeling/fields/#link). URL pattern `/{slug}` |
+| `page` (Page) | `title` (required), `sections`: a [flexible field](/content-modeling/nested-fields/#flexible) with every section of the [section library](/content/site-design/#ready-made-page-sections): `hero`, `text`, `image_text`, `features`, `testimonials`, `faq`, `cta` and `gallery`, each a `section_<layout>` component. Buttons are [Link fields](/content-modeling/fields/#link). URL pattern `/{slug}` |
 
 Sample content: two services, a team member, a case study, a testimonial and a home page built from sections.
 
@@ -52,7 +52,7 @@ Pages built from sections, each at its own address: the same `page` type as the 
 
 | Content type | Fields |
 |---|---|
-| `page` (Page) | `title` (required), `sections`: a [flexible field](/content-modeling/nested-fields/#flexible) with the layouts `hero` (heading, subheading, button, image), `text` (heading, body), `image_text` (heading, body, image, image description, image side), `cta` (heading, text, button) and `faq` (heading, questions with answers). Buttons are [Link fields](/content-modeling/fields/#link). URL pattern `/{slug}` |
+| `page` (Page) | `title` (required), `sections`: a [flexible field](/content-modeling/nested-fields/#flexible) with every section of the [section library](/content/site-design/#ready-made-page-sections): `hero`, `text`, `image_text`, `features`, `testimonials`, `faq`, `cta` and `gallery`, each a `section_<layout>` component. Buttons are [Link fields](/content-modeling/fields/#link). URL pattern `/{slug}` |
 
 Sample content: a Home page and an About page.
 

@@ -1,6 +1,6 @@
 {
   "name": "create-kodecms-app",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Scaffold a self-hosted KodeCMS headless CMS in one command",
   "keywords": [
     "cms",

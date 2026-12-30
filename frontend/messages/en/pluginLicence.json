@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "Licensed",
+    "expiring": "Licence ends soon",
+    "trial": "Free trial",
+    "expired": "Licence needed",
+    "invalid": "Licence not valid",
+    "unverified": "Licence not checked yet"
+  },
+  "expires": "Ends {date}",
+  "stillWorks": "The plugin keeps working; only updates are paused.",
+  "lastError": "Last check failed: {reason}",
+  "enterKey": "Enter licence key",
+  "changeKey": "Change key",
+  "checkNow": "Check now",
+  "removeKey": "Remove key",
+  "buy": "Buy a licence",
+  "dialogTitle": "Licence key for {name}",
+  "dialogHint": "Paste the key from your purchase email. It is checked with the seller and stored encrypted.",
+  "keyLabel": "Licence key",
+  "cancel": "Cancel",
+  "save": "Save key",
+  "saved": "Licence key saved",
+  "removed": "Licence key removed",
+  "checked": "Licence checked",
+  "notChecked": "Saved, but it couldn't be checked: {reason}",
+  "failed": "Couldn't update the licence",
+  "banner": "{name}: {message}",
+  "bannerAction": "Manage licences",
+  "bannerDismiss": "Hide"
+}

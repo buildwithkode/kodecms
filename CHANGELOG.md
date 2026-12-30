@@ -10,6 +10,28 @@ KodeCMS uses [Semantic Versioning](https://semver.org/):
 
 ---
 
+## [1.12.0] — 2026-12-31
+
+**Plugins can now be full products.** A plugin can keep its own tables, add screens to the admin, sell itself with a free trial and a licence key, open public routes to websites, and use the core's services through the plugin SDK, all as an uploaded zip. Also new: **Site design** (logo, colours, fonts, buttons, header and footer for your website) and a **section library** of ready-made page sections.
+
+**Upgrading:** run `npx kodecms upgrade`, then `npx prisma migrate deploy` (three new migrations: plugin tables, plugin licences, site design). Nothing else changes for existing sites. A content type named `design` must be renamed first (see UPGRADING.md).
+
+### Added
+
+- **Plugin tables.** A plugin with the `database` permission declares `migrations` (SQL) in its manifest and gets its own Postgres schema, `plugin_<id>`. Migrations run once each, in order, before the server starts, with a checksum so a changed one is refused; a failing one switches off only that plugin. Plugins query with `ctx.db.query/execute/transaction` and `$1` parameters. Deleting a plugin keeps its data unless `?dropData=true`.
+- **Plugin admin pages.** `adminPages` in a manifest adds screens to the admin sidebar at `/p/<plugin>/<path>`. Each is one ES module that receives the admin kit (React, the admin's UI components, its API client, toasts, links) and returns a page, so plugin screens look like the rest of the admin. Pages are served only while the plugin is on, to users whose role can view the page's module.
+- **Paid plugins.** A manifest `licence: { required, trialDays, purchaseUrl }` gives a plugin a free trial (counted from the first time it's turned on), a **Licence** panel on its card for the key, and a daily check with the seller (`ctx.licence.verifyWith()`). A licence never stops a plugin or a website from working: an expired one only shows admins a reminder and blocks uploading newer versions. Keys are stored encrypted and left out of site exports.
+- **Plugin secrets are encrypted.** `password` settings are stored sealed (the same encryption as SMTP and storage secrets) and opened only on the server; settings saved before the upgrade are sealed at startup.
+- **More of the core in the plugin SDK.** `@nodepress/plugin-sdk` now offers the database, auth guards and roles, API key guards, module access, content types and entries, email, the cache, realtime events, brand, SEO and design settings. Uploaded plugins can only reach the core through it, so a plugin built against it keeps working across versions.
+- **Routes websites call.** `browserApi: ['shop']` in a manifest opens `/api/shop/…` to every website's browser (CORS, no cookies) while the plugin is on, for public, token-based APIs such as a cart. Uploaded plugins can use it too.
+- **Official plugins work out of the box.** KodeCMS trusts BuildWithKode's signing key, so official plugins install with the default `PLUGIN_UPLOADS=signed` without adding a key.
+- **Site design** (Settings → Site design). Logo, five colours, heading and body fonts (system or about 20 Google Fonts), corner rounding, button style, header layout and footer columns. Websites read it from `GET /api/design` (JSON) or `GET /api/design/tokens.css` (CSS variables with the font import). The Next.js starter uses it for its colours, fonts, header and footer. Module access **Site design**; `design` is now a reserved content type name.
+- **Section library** (Components → Add section library). Eight ready-made page sections as components (hero, text, image and text, features, testimonials, questions, call to action, gallery), optionally added as a **Sections** field to a content type. The Agency and Website templates' `page` type uses them, and the Next.js starter draws each one.
+
+### Changed
+
+- Content type names that match a plugin's API path (for example `shop` while a shop plugin is installed) are refused, as core route names already were.
+
 ## [1.11.0] — 2026-12-29
 
 **NodePress is now KodeCMS.** Same product, new name: the admin, emails, docs and CLI say KodeCMS, the repo is github.com/buildwithkode/kodecms, the website is kodecms.buildwithkode.com and the docs are at kodecms-docs.buildwithkode.com (old addresses redirect). Existing sites keep working: old `NODEPRESS_*` settings, headers, cookies and API keys are unchanged.

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { cms } from '@/lib/cms';
 import type { Section } from '@/lib/pages';
 import { sanitizeRichText } from '@/lib/sanitize';
@@ -8,7 +8,8 @@ import { sanitizeRichText } from '@/lib/sanitize';
  * KodeCMS is drawn by looking each of its sections up here, so editors can add,
  * reorder, duplicate and publish pages without a code change. To add a section
  * type: add the layout to the page type in KodeCMS, then a component here.
- * Layouts match the "Website" and "Agency" starter templates.
+ * Layouts match KodeCMS's section library (Components → Add section library),
+ * which the "Website" and "Agency" starter templates use.
  */
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined);
@@ -78,6 +79,69 @@ const SECTIONS: Record<string, (s: Section) => ReactNode> = {
             <div className="body" dangerouslySetInnerHTML={{ __html: sanitizeRichText(str(item?.answer)) }} />
           </details>
         ))}
+      </section>
+    );
+  },
+  features: (s) => {
+    const items = Array.isArray(s.items) ? (s.items as any[]) : [];
+    const columns = ['2', '3', '4'].includes(String(s.columns)) ? Number(s.columns) : 3;
+    return (
+      <section className="section features">
+        {str(s.heading) && <h2>{str(s.heading)}</h2>}
+        {str(s.intro) && <p className="lead">{str(s.intro)}</p>}
+        <div className="grid" style={{ '--columns': columns } as CSSProperties}>
+          {items.map((item, i) => {
+            const img = image(item?.image);
+            return (
+              <div key={item?._id ?? i} className="feature">
+                {img && <img src={cms.imageUrl(img, { w: 600, format: 'auto' })} alt="" loading="lazy" />}
+                {str(item?.title) && <h3>{str(item.title)}</h3>}
+                {str(item?.text) && <p className="muted">{str(item.text)}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  },
+  testimonials: (s) => {
+    const items = Array.isArray(s.items) ? (s.items as any[]) : [];
+    return (
+      <section className="section testimonials">
+        {str(s.heading) && <h2>{str(s.heading)}</h2>}
+        <div className="grid">
+          {items.map((item, i) => {
+            const photo = image(item?.photo);
+            return (
+              <figure key={item?._id ?? i} className="quote">
+                {str(item?.quote) && <blockquote>{str(item.quote)}</blockquote>}
+                <figcaption>
+                  {photo && <img src={cms.imageUrl(photo, { w: 96, h: 96, fit: 'cover', format: 'auto' })} alt="" loading="lazy" />}
+                  <span>
+                    {str(item?.name) && <strong>{str(item.name)}</strong>}
+                    {str(item?.role) && <span className="muted">{str(item.role)}</span>}
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
+    );
+  },
+  gallery: (s) => {
+    const images = (Array.isArray(s.images) ? (s.images as any[]) : []).filter((g) => image(g?.image));
+    return (
+      <section className="section gallery">
+        {str(s.heading) && <h2>{str(s.heading)}</h2>}
+        <div className="grid">
+          {images.map((g, i) => (
+            <figure key={g?._id ?? i}>
+              <img src={cms.imageUrl(image(g.image)!, { w: 600, format: 'auto' })} alt={str(g.alt) ?? ''} loading="lazy" />
+              {str(g.caption) && <figcaption className="muted">{str(g.caption)}</figcaption>}
+            </figure>
+          ))}
+        </div>
       </section>
     );
   },

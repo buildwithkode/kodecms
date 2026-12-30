@@ -63,7 +63,6 @@ describe('Site export / import (e2e)', () => {
     await cleanDatabase(app);
     prisma = app.get(PrismaService);
     auth = { Authorization: `Bearer ${await registerAdmin(app)}` };
-    await app.listen(0, '127.0.0.1');
     server = app.getHttpServer();
     const { port } = server.address() as AddressInfo;
 

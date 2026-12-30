@@ -1,0 +1,7 @@
+{
+  "notFound": "Seite nicht gefunden",
+  "notFoundHint": "Diese Plugin-Seite gibt es nicht, oder ihr Plugin ist ausgeschaltet.",
+  "noAccess": "Kein Zugriff",
+  "noAccessHint": "Ihre Rolle kann diese Seite nicht öffnen. Fragen Sie einen Admin, wenn Sie sie brauchen.",
+  "loadFailed": "Diese Seite konnte nicht geladen werden"
+}

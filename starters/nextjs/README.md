@@ -16,7 +16,13 @@ npm run dev                  # http://localhost:3002
   `cms.imageUrl()`, relations inlined with `KODECMS_POPULATE` (default `author`)
 - Published reads are cached for 60 s (`lib/cms.ts`); drafts never are.
 
+## Site design
+
+The header, colours, fonts, corners and logo follow **Settings → Site design** in the admin (`GET /api/design`, read in `app/layout.tsx` through `lib/design.ts`, cached for a minute). With an older KodeCMS that has no design settings, the defaults in `app/globals.css` apply. Any other site can use the same settings as CSS variables: `<link rel="stylesheet" href="<KODECMS_URL>/api/design/tokens.css">`.
+
 ## Pages from sections
+
+The section types are KodeCMS's section library (Components → **Add section library**): hero, text, image and text, features, testimonials, questions, call to action and gallery. `components/Sections.tsx` draws each one.
 
 Apply the **Website** starter template in KodeCMS (Content Types → Start from a template). It
 creates a `page` type whose `sections` flexible field has the layouts `hero`, `text`, `image_text`,

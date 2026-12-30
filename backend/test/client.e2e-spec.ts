@@ -14,7 +14,6 @@ describe('@kodecms/client (e2e)', () => {
     app = await createTestApp();
     await cleanDatabase(app);
     token = await registerAdmin(app);
-    await app.listen(0, '127.0.0.1');
     const { port } = app.getHttpServer().address() as AddressInfo;
 
     const auth = { Authorization: `Bearer ${token}` };

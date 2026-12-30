@@ -19,6 +19,7 @@ import { normalizePreviewUrl } from './preview-url';
 import { FieldDef, RelationFieldDef, isReverseRelation } from '../fields/field.types';
 import { normalizeSchemaNames, normalizeKey } from '../common/normalize';
 import { Optional } from '@nestjs/common';
+import { PluginRouteOwners } from '../plugin/plugin-enabled.guard';
 import { ComponentsService } from '../components/components.service';
 import { ChoiceListsService } from '../choice-lists/choice-lists.service';
 import type { Choice } from '../choice-lists/choice-list.util';
@@ -44,7 +45,7 @@ const CT_ALL_CACHE_KEY = 'ct:meta:all_content_types';
 // Static /api routes. A content type is served at /api/<name with hyphens>, so
 // one named like these would be shadowed by the route (compared as stored names).
 const RESERVED_NAMES = [
-  'ai', 'api-keys', 'audit-log', 'auth', 'brand', 'components', 'consent', 'content-types', 'entries',
+  'ai', 'api-keys', 'audit-log', 'auth', 'brand', 'components', 'consent', 'content-types', 'design', 'entries',
   'forms', 'graphql', 'health', 'import', 'jobs', 'locales', 'mcp', 'media', 'metrics', 'option-lists', 'permissions', 'plugins',
   'redirects', 'releases', 'roles', 'search', 'seo', 'server-settings', 'share', 'site', 'submit', 'templates', 'uploads', 'users', 'webhooks',
 ].map(contentTypeName);
@@ -64,7 +65,13 @@ export class ContentTypeService {
     private fieldIndexes: FieldIndexService,
     @Optional() private components?: ComponentsService,
     @Optional() private choiceLists?: ChoiceListsService,
+    @Optional() private pluginRoutes?: PluginRouteOwners,
   ) {}
+
+  /** Core routes, and the API paths plugins use (`/api/notes`, …), which would hide a type's public API. */
+  private isReserved(name: string): boolean {
+    return RESERVED_NAMES.includes(name) || !!this.pluginRoutes?.pathPrefixes().map(contentTypeName).includes(name);
+  }
 
   /** Copy reusable components' fields into the group/repeater fields that use them (see ComponentsService). */
   private async expandComponents(schema: any[], bundle?: Map<string, any[]>, lists?: Map<string, Choice[]>): Promise<any[]> {
@@ -76,7 +83,7 @@ export class ContentTypeService {
   async create(dto: CreateContentTypeDto) {
     const name = normalizeName(dto.name);
 
-    if (RESERVED_NAMES.includes(name)) {
+    if (this.isReserved(name)) {
       throw new BadRequestException(
         `"${name}" is a reserved name and cannot be used as a content type`,
       );
@@ -173,7 +180,7 @@ export class ContentTypeService {
     if (dto.name !== undefined) {
       const name = normalizeName(dto.name);
 
-      if (RESERVED_NAMES.includes(name)) {
+      if (this.isReserved(name)) {
         throw new BadRequestException(
           `"${name}" is a reserved name and cannot be used as a content type`,
         );
@@ -534,7 +541,7 @@ export class ContentTypeService {
         errorMsg = `Content type #${i + 1} missing name`;
         errors.push(errorMsg);
         valid = false;
-      } else if (RESERVED_NAMES.includes(name)) {
+      } else if (this.isReserved(name)) {
         errorMsg = `"${name}" is a reserved system route name`;
         errors.push(errorMsg);
         valid = false;
@@ -609,7 +616,7 @@ export class ContentTypeService {
 
     for (const ct of list) {
       const name = normalizeName(ct.name);
-      if (!name || RESERVED_NAMES.includes(name) || !Array.isArray(ct.schema)) continue;
+      if (!name || this.isReserved(name) || !Array.isArray(ct.schema)) continue;
 
       const validatedSchema = validated.get(name)!;
       const existingId = existingMap.get(name);

@@ -241,6 +241,10 @@
           "label": "品牌",
           "description": "名称、Logo 和颜色"
         },
+        "design": {
+          "label": "网站设计",
+          "description": "网站的徽标、颜色、字体和布局"
+        },
         "consent": {
           "label": "Cookie 同意",
           "description": "Cookie 横幅、Google Analytics 和 Tag Manager"

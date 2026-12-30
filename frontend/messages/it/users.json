@@ -241,6 +241,10 @@
           "label": "Brand",
           "description": "Nome, logo e colori"
         },
+        "design": {
+          "label": "Design del sito",
+          "description": "Logo, colori, font e layout del sito"
+        },
         "consent": {
           "label": "Consenso ai cookie",
           "description": "Banner dei cookie, Google Analytics e Tag Manager"

@@ -1,4 +1,4 @@
-import {
+import { Optional,
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -16,6 +16,11 @@ import { inspectPackage, PackageError, InspectedPackage } from './plugin-package
 import { pluginUploadSettings } from './plugin-upload.settings';
 import { loadedPlugins } from './plugin-loader';
 import { PLUGIN_PERMISSIONS, PluginPermission } from './plugin-permissions';
+import { hasPlainSecrets, sealPluginConfig } from './plugin-secrets';
+import { dropPluginData } from './plugin-migrations';
+import { adminScriptPath, publicAdminPage } from './plugin-admin-pages';
+import { PluginLicenceService } from './plugin-licence';
+import { promises as fsp } from 'fs';
 import * as semver from 'semver';
 
 /** A plugin_packages row without the archive bytes. */
@@ -38,7 +43,8 @@ const PACKAGE_INFO = {
 type Pending = 'install' | 'update' | 'remove' | null;
 
 /** What a stored secret (password-type setting) looks like in API responses. */
-export const SECRET_MASK = '••••••••';
+export { SECRET_MASK } from './plugin-secrets';
+import { SECRET_MASK } from './plugin-secrets';
 
 /** Settings safe to send to an admin: password-type values replaced by SECRET_MASK. */
 export function maskSecrets(plugin: RegisteredPlugin): Record<string, any> {
@@ -57,6 +63,7 @@ export class PluginService implements OnModuleInit {
     private readonly registry: PluginRegistry,
     private readonly hookBus: PluginHookBus,
     private readonly auditService: AuditService,
+    @Optional() private readonly licences?: PluginLicenceService,
   ) {
     // Wire registry into hook bus
     this.hookBus.setRegistry(this.registry);
@@ -77,7 +84,7 @@ export class PluginService implements OnModuleInit {
               data: {
                 id: p.manifest.id,
                 enabled: p.enabled,
-                config: p.config || {},
+                config: sealPluginConfig(p.manifest, p.config || {}),
               },
             });
           } catch (e) {
@@ -89,6 +96,15 @@ export class PluginService implements OnModuleInit {
       // Re-read DB rows and sync registry in memory
       const freshDbRows = await this.prisma.installedPlugin.findMany();
       this.registry.syncWithDb(freshDbRows);
+      // Secrets saved before they were sealed: seal them now (idempotent, safe on every instance).
+      for (const row of freshDbRows) {
+        const p = this.registry.get(row.id);
+        const stored = (row.config ?? {}) as Record<string, any>;
+        if (p && typeof stored === 'object' && hasPlainSecrets(p.manifest, stored)) {
+          await this.prisma.installedPlugin.update({ where: { id: row.id }, data: { config: sealPluginConfig(p.manifest, stored) } });
+          this.logger.log(`Sealed the stored secrets of plugin "${row.id}"`);
+        }
+      }
       this.logger.log(`Synced ${freshDbRows.length} plugin settings with database`);
     } catch (err: any) {
       this.logger.warn(`Could not sync plugins with database on startup: ${err?.message || err}`);
@@ -122,6 +138,10 @@ export class PluginService implements OnModuleInit {
       pending,
       pendingVersion: pending === 'update' ? pkg!.version : null,
       enabled: p.enabled,
+      // Licence state is for admins (they act on it); others see nothing.
+      licence: isAdmin ? this.licences?.status(p.manifest.id) ?? null : null,
+      // Pages only while the plugin runs; the admin filters them by module access.
+      adminPages: p.enabled && !blockedReason(p) ? (p.manifest.adminPages ?? []).map(publicAdminPage) : [],
       configSchema: isAdmin ? p.manifest.configSchema || [] : [],
       config: isAdmin ? maskSecrets(p) : {},
     };
@@ -148,6 +168,8 @@ export class PluginService implements OnModuleInit {
       pending: 'install' as Pending,
       pendingVersion: null,
       enabled: false,
+      licence: null as ReturnType<PluginLicenceService["status"]>,
+      adminPages: [] as ReturnType<typeof publicAdminPage>[],
       configSchema: [],
       config: {},
     };
@@ -199,6 +221,24 @@ export class PluginService implements OnModuleInit {
     };
   }
 
+  /**
+   * An admin page's script, if the plugin is on and has that page. The caller
+   * checks the page's module access first (see PluginApiController).
+   */
+  async adminPage(id: string, pagePath: string) {
+    const p = this.registry.get(id);
+    const page = p?.enabled && !blockedReason(p) ? p.manifest.adminPages?.find((x) => x.path === pagePath) : undefined;
+    if (!p || !page) throw new NotFoundException('No such admin page');
+    const root = p.source === 'uploaded' ? p.dir : p.manifest.adminDir;
+    const file = root ? adminScriptPath(root, page.script) : null;
+    if (!file) throw new NotFoundException('No such admin page');
+    try {
+      return { page, code: await fsp.readFile(file, 'utf8') };
+    } catch {
+      throw new NotFoundException(`The page's script ${page.script} is missing from the plugin`);
+    }
+  }
+
   getPlugin(id: string, role?: string) {
     const p = this.registry.get(id);
     if (!p) throw new NotFoundException(`Plugin "${id}" not found`);
@@ -221,7 +261,7 @@ export class PluginService implements OnModuleInit {
       create: {
         id,
         enabled: newStatus,
-        config: p.config || {},
+        config: sealPluginConfig(p.manifest, p.config || {}),
       },
       update: {
         enabled: newStatus,
@@ -231,6 +271,7 @@ export class PluginService implements OnModuleInit {
     // Update in memory
     if (newStatus) {
       this.registry.enable(id);
+      await this.licences?.startTrial(id);
     } else {
       this.registry.disable(id);
     }
@@ -255,6 +296,8 @@ export class PluginService implements OnModuleInit {
     // A secret sent back as the mask (an unchanged settings form) keeps its stored value.
     const incoming = Object.fromEntries(Object.entries(config || {}).filter(([, v]) => v !== SECRET_MASK));
     const mergedConfig = { ...p.config, ...incoming };
+    // The database gets secrets sealed; memory (what the plugin reads) keeps them plain.
+    const storedConfig = sealPluginConfig(p.manifest, mergedConfig);
 
     // Update in DB
     await this.prisma.installedPlugin.upsert({
@@ -262,10 +305,10 @@ export class PluginService implements OnModuleInit {
       create: {
         id,
         enabled: p.enabled,
-        config: mergedConfig,
+        config: storedConfig,
       },
       update: {
-        config: mergedConfig,
+        config: storedConfig,
       },
     });
 
@@ -305,6 +348,14 @@ export class PluginService implements OnModuleInit {
       else warnings.push(`${what} Only install it if you trust where it came from — plugins run with full server access.`);
     }
     if (manifest.permissions.includes('*')) warnings.push('It asks for every permission (*).');
+    // A paid plugin with an expired or rejected licence keeps running, but gets no updates.
+    if (current && this.licences && !this.licences.updatesAllowed(manifest.id) && semver.gt(manifest.version, current.version)) {
+      const st = this.licences.status(manifest.id);
+      problems.push(`Updates need a valid licence. ${st?.message ?? ''} The installed version keeps working.`.trim());
+    }
+    if (!current && manifest.licence?.required) {
+      warnings.push(`This is a paid plugin: a ${manifest.licence.trialDays ?? 14}-day free trial starts when you turn it on, then it needs a licence key for updates.`);
+    }
 
     let action: 'install' | 'update' | 'reinstall' | 'downgrade' = 'install';
     if (current) {
@@ -385,7 +436,7 @@ export class PluginService implements OnModuleInit {
     // New plugins start disabled; an update keeps the current on/off state and settings.
     await this.prisma.installedPlugin.upsert({
       where: { id },
-      create: { id, enabled: false, config: pkg.manifest.defaultConfig || {} },
+      create: { id, enabled: false, config: sealPluginConfig(pkg.manifest, pkg.manifest.defaultConfig || {}) },
       update: {},
     });
 
@@ -401,7 +452,11 @@ export class PluginService implements OnModuleInit {
   }
 
   /** Remove an uploaded plugin. It must be disabled first; it unloads at the next restart. */
-  async deletePackage(id: string, userEmail = 'admin') {
+  /**
+   * Delete an uploaded plugin. Its own tables stay (reinstalling picks them up
+   * again) unless `dropData` — then its schema and migration records go too.
+   */
+  async deletePackage(id: string, userEmail = 'admin', opts: { dropData?: boolean } = {}) {
     this.assertUploadsAllowed();
     const p = this.registry.get(id);
     if (p && (p.source ?? 'bundled') === 'bundled') throw new BadRequestException(`"${id}" is bundled with KodeCMS and can't be deleted`);
@@ -411,7 +466,8 @@ export class PluginService implements OnModuleInit {
 
     await this.prisma.pluginPackage.delete({ where: { id } });
     await this.prisma.installedPlugin.deleteMany({ where: { id } });
-    await this.auditService.log({ email: userEmail }, 'deleted', 'plugin', id, { id, version: pkg.version });
+    if (opts.dropData) await dropPluginData(this.prisma, id);
+    await this.auditService.log({ email: userEmail }, 'deleted', 'plugin', id, { id, version: pkg.version, dataDeleted: !!opts.dropData });
     this.logger.log(`Plugin package ${id}@${pkg.version} deleted by ${userEmail}`);
     return { deleted: true, restartRequired: !!this.loadedShas().get(id) };
   }

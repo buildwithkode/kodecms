@@ -91,11 +91,26 @@ Click **Restart now**. The server exits and expects a process manager to start i
 
 If an uploaded plugin breaks startup, KodeCMS switches it off so the next start succeeds, and its card shows the error. Upload a fixed version or delete it.
 
+## Plugin pages in the admin
+
+Some plugins add their own screens to the admin sidebar, under the plugin's name (for example a shop's **Orders** and **Products**). They appear while the plugin is on. Who sees them follows module access: a plugin can add its own modules to **Users → Permissions**, and a page without one is for admins only.
+
+## Paid plugins and licences
+
+A paid plugin shows a **Licence** panel on its card:
+
+- **Free trial.** The trial (usually 14 days) starts the first time you turn the plugin on. The panel shows the days left and where to buy a key.
+- **Adding a key.** Paste the key you bought and save. The plugin checks it with its seller, and the panel shows the plan and the date it runs until. The key is stored encrypted and is never part of a site export.
+- **Daily check.** The key is checked again once a day. If the seller can't be reached, the last answer is kept.
+- **When a trial or key ends,** the plugin **keeps working**, and so does your website. Admins see a reminder banner, and a newer version of the plugin can't be uploaded until the key is renewed.
+
+Removing a key frees this site's seat, so you can use it on another site.
+
 ## Deleting a plugin
 
 Turn the plugin off, then delete it from its card. Its package and settings are removed when the server restarts. Content it created stays.
 
-Only uploaded plugins can be deleted.
+Only uploaded plugins can be deleted. A plugin that keeps its own data in the database (its own tables) keeps it after deletion, so reinstalling it brings everything back. To delete the data too, delete the package through the API with `?dropData=true`.
 
 ## Signatures and trust
 
@@ -103,7 +118,7 @@ Each package can be signed by its publisher with an Ed25519 key. The review show
 
 | Status | Meaning |
 |---|---|
-| **Signed by a trusted publisher** | Signed by a key in `PLUGIN_TRUSTED_KEYS` |
+| **Signed by a trusted publisher** | Signed by BuildWithKode's official key (built in) or a key in `PLUGIN_TRUSTED_KEYS` |
 | **Signed by a key this server doesn't trust** | Validly signed, by an unknown key |
 | **Not signed** | No signature |
 | **Invalid signature** | The package was changed after signing. Always refused. |
@@ -116,7 +131,7 @@ Each package can be signed by its publisher with an Ed25519 key. The review show
 | `unsigned` | Any valid package can be installed; unsigned and untrusted ones show a warning |
 | `off` | Uploads, directory installs and deletes are blocked. Installed plugins still load. |
 
-To trust a publisher, add their public key to `PLUGIN_TRUSTED_KEYS` (comma-separated) and restart:
+Official plugins are signed by BuildWithKode, whose key every KodeCMS from 1.12 trusts without setup. To trust another publisher, add their public key to `PLUGIN_TRUSTED_KEYS` (comma-separated) and restart:
 
 ```bash title="backend/.env"
 PLUGIN_UPLOADS=signed

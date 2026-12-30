@@ -6,7 +6,21 @@ sidebar:
   order: 2
 ---
 
-## Make the project
+## Add it to an existing KodeCMS site
+
+The simplest way: upload KodeCommerce like any other plugin. It needs **KodeCMS 1.12 or later**.
+
+1. After buying, download `kodecommerce-<version>.zip` (the link is in your purchase email).
+2. In the admin, go to **Plugins → Upload plugin** and choose the zip. The review shows **Signed by a trusted publisher** and the permissions it needs. Click **Install**.
+3. Click **Restart now** on the Plugins page (or restart the backend from your host). This creates the shop's tables.
+4. Turn **KodeCommerce** on. The 14-day free trial starts now. Paste your licence key in its **Licence** panel whenever you're ready.
+5. Open **Store home → Set up your store** in the sidebar, and continue with [Set up the store](#set-up-the-store) below.
+
+Your website then calls the shop's API, for example with [`@kodecms/commerce`](https://www.npmjs.com/package/@kodecms/commerce), or uses the ready-made shop website from the next section.
+
+**Updates:** upload the newer zip the same way, then restart. Your products, orders and settings stay. A newer version needs a valid licence key (not an expired trial).
+
+## Or start a new project with the shop website
 
 One command makes a KodeCMS project with KodeCommerce and the shop website already linked:
 

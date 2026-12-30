@@ -33,6 +33,7 @@ import {
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { PluginSettingsDrawer, PluginItem } from '@/components/PluginSettingsDrawer';
+import { PluginLicencePanel } from '@/components/PluginLicencePanel';
 import { PluginUploadDialog } from '@/components/PluginUploadDialog';
 import { PluginRegistryBrowser, RegistryPluginItem } from '@/components/PluginRegistryBrowser';
 import { toast } from 'sonner';
@@ -492,6 +493,15 @@ export default function PluginsPage() {
                     <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span>{plugin.incompatible}. {t('plugins.incompatibleHint')}</span>
                   </div>
+                )}
+
+                {plugin.licence && (
+                  <PluginLicencePanel
+                    pluginId={plugin.id}
+                    pluginName={plugin.name}
+                    licence={plugin.licence}
+                    onChanged={() => { void fetchPlugins(); void refreshPlugins(); }}
+                  />
                 )}
 
                 {/* Description */}

@@ -1,0 +1,19 @@
+{
+  "button": "Abschnittsbibliothek hinzufügen",
+  "title": "Abschnittsbibliothek",
+  "description": "Fertige Seitenabschnitte. Jeder wird eine Komponente, die Sie in jedem Inhaltstyp nutzen können, und Ihre Website zeigt sie an.",
+  "added": "Hinzugefügt",
+  "addTo": "Auch einem Inhaltstyp hinzufügen",
+  "addToHelp": "Fügt ein Feld hinzu, mit dem Redakteure diese Abschnitte zu einer Seite stapeln. Sie können das überspringen und Abschnitte später selbst zu Feldern hinzufügen.",
+  "noType": "Keinem Inhaltstyp hinzufügen",
+  "fieldName": "Feldname",
+  "fieldInvalid": "Kleinbuchstaben, Ziffern und Unterstriche verwenden",
+  "fieldTaken": "Dieser Inhaltstyp hat bereits ein Feld namens {name}",
+  "allAdded": "Alle Abschnitte sind bereits hinzugefügt.",
+  "install": "Abschnitte hinzufügen",
+  "cancel": "Abbrechen",
+  "done": "{count, plural, =0 {Keine neuen Abschnitte; alle waren schon da} one {# Abschnitt hinzugefügt} other {# Abschnitte hinzugefügt}}",
+  "doneWithField": "{count, plural, =0 {Feld „Sections“ zu {type} hinzugefügt} one {# Abschnitt und ein Feld „Sections“ zu {type} hinzugefügt} other {# Abschnitte und ein Feld „Sections“ zu {type} hinzugefügt}}",
+  "loadFailed": "Abschnittsbibliothek konnte nicht geladen werden",
+  "failed": "Abschnittsbibliothek konnte nicht hinzugefügt werden"
+}

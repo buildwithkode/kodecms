@@ -3,6 +3,8 @@ import { APP_GUARD, ModulesContainer } from '@nestjs/core';
 import { Module as NestModuleRef } from '@nestjs/core/injector/module';
 import { PluginEnabledGuard, PluginRouteOwners } from './plugin-enabled.guard';
 import { PluginRegistry } from './plugin.registry';
+import { PLUGIN_CONFIG_SAVER, PLUGIN_LICENCES } from './plugin-tokens';
+import { PluginLicenceService } from './plugin-licence';
 import { PluginHookBus } from './plugin-hook-bus';
 import { PluginService } from './plugin.service';
 import { PluginApiController } from './plugin-api.controller';
@@ -26,12 +28,16 @@ import { loadedPlugins, PluginHostModule } from './plugin-loader';
     PluginService,
     PluginRouteOwners,
     PluginRegistryService,
+    // What PluginContext.saveConfig() goes through (a token, to keep plugin-context free of PluginService).
+    { provide: PLUGIN_CONFIG_SAVER, useExisting: PluginService },
+    PluginLicenceService,
+    { provide: PLUGIN_LICENCES, useExisting: PluginLicenceService },
     // Disabled plugins' routes answer 404.
     { provide: APP_GUARD, useClass: PluginEnabledGuard },
   ],
   // The directory's controller first: its /plugins/registry routes must win over /plugins/:id.
   controllers: [PluginRegistryController, PluginApiController],
-  exports: [PluginRegistry, PluginHookBus, PluginService, PluginRouteOwners],
+  exports: [PluginRegistry, PluginHookBus, PluginService, PluginRouteOwners, PLUGIN_CONFIG_SAVER, PluginLicenceService, PLUGIN_LICENCES],
 })
 export class PluginModule implements OnModuleInit {
   private readonly logger = new Logger(PluginModule.name);
@@ -44,13 +50,14 @@ export class PluginModule implements OnModuleInit {
     // Register here, not in onModuleInit: Nest runs a module class's onModuleInit
     // after its providers', and PluginService.onModuleInit applies the saved
     // on/off state and settings to whatever is registered by then.
-    for (const { manifest, module, source, loadError } of loadedPlugins()) {
+    for (const { manifest, module, source, loadError, dir } of loadedPlugins()) {
       try {
         this.registry.register({
           manifest,
           module,
           source,
           loadError,
+          dir,
           // Uploaded plugins start disabled until an admin turns them on (the DB row wins after that).
           enabled: source === 'bundled',
           config: manifest.defaultConfig || {},

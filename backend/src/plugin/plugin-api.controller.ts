@@ -1,6 +1,7 @@
 import {
-  Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Req, UploadedFile, UseGuards, UseInterceptors,
+  Body, Controller, Delete, ForbiddenException, NotFoundException, Get, HttpCode, Param, Patch, Post, Put, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
@@ -11,6 +12,7 @@ import { Access } from '../auth/decorators/access.decorator';
 import { AccessService } from '../roles/access.service';
 import { PluginService } from './plugin.service';
 import { PluginHookBus } from './plugin-hook-bus';
+import { PluginLicenceService } from './plugin-licence';
 import { pluginUploadSettings } from './plugin-upload.settings';
 
 @ApiTags('Plugins')
@@ -22,6 +24,7 @@ export class PluginApiController {
     private readonly pluginService: PluginService,
     private readonly hookBus: PluginHookBus,
     private readonly access: AccessService,
+    private readonly licences: PluginLicenceService,
   ) {}
 
   /** Settings are shown to roles that may change them (masked secrets either way). */
@@ -34,6 +37,53 @@ export class PluginApiController {
   @ApiOperation({ summary: 'List all registered plugins, active state, and configuration (settings only for roles that can edit plugins)' })
   async list(@Req() req?: any) {
     return this.pluginService.listPlugins(req?.user?.role, await this.showSettings(req?.user));
+  }
+
+  /** A plugin admin page's ES module, for signed-in users who may see the page. */
+  @Get(':id/admin-script')
+  @ApiOperation({ summary: "Script of a plugin's admin page (signed-in users with access to the page's module; admins for pages without one)" })
+  @ApiQuery({ name: 'page', required: false, description: "The page's path ('' for the main page)" })
+  async adminScript(@Param('id') id: string, @Query('page') page = '', @Req() req: any, @Res() res: Response) {
+    const { page: found, code } = await this.pluginService.adminPage(id, page);
+    const user = req?.user;
+    const allowed = found.module ? await this.access.allows(user, found.module, 'view') : user?.role === 'admin';
+    if (!allowed) throw new ForbiddenException('You do not have access to this page');
+    res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(code);
+  }
+
+  @Get(':id/licence')
+  @Roles('admin')
+  @ApiOperation({ summary: "A paid plugin's licence status (admin only; the key itself is never returned)" })
+  licenceStatus(@Param('id') id: string) {
+    const status = this.licences.status(id);
+    if (!status) throw new NotFoundException(`"${id}" doesn't use licence keys`);
+    return status;
+  }
+
+  @Put(':id/licence')
+  @Roles('admin')
+  @ApiOperation({ summary: 'Enter a licence key; the plugin checks it with its seller (a rejected key is not saved)' })
+  @ApiBody({ schema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } })
+  setLicence(@Param('id') id: string, @Body('key') key: string, @Req() req?: any) {
+    return this.licences.setKey(id, key, req?.user?.email || 'admin');
+  }
+
+  @Delete(':id/licence')
+  @Roles('admin')
+  @ApiOperation({ summary: "Remove a plugin's licence key (the plugin keeps working)" })
+  removeLicence(@Param('id') id: string, @Req() req?: any) {
+    return this.licences.removeKey(id, req?.user?.email || 'admin');
+  }
+
+  @Post(':id/licence/check')
+  @HttpCode(200)
+  @Roles('admin')
+  @ApiOperation({ summary: 'Check the stored licence key again now' })
+  checkLicence(@Param('id') id: string) {
+    return this.licences.check(id);
   }
 
   @Get('hooks')
@@ -91,8 +141,9 @@ export class PluginApiController {
   @Delete('packages/:id')
   @Roles('admin')
   @ApiOperation({ summary: 'Delete an uploaded plugin (it must be disabled). Takes effect after a restart.' })
-  deletePackage(@Param('id') id: string, @Req() req?: any) {
-    return this.pluginService.deletePackage(id, req?.user?.email || 'admin');
+  @ApiQuery({ name: 'dropData', required: false, description: "true also deletes the plugin's own database tables" })
+  deletePackage(@Param('id') id: string, @Query('dropData') dropData?: string, @Req() req?: any) {
+    return this.pluginService.deletePackage(id, req?.user?.email || 'admin', { dropData: dropData === 'true' });
   }
 
   @Post('restart')

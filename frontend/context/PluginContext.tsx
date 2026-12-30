@@ -4,6 +4,8 @@ import { createContext, useContext, useState, useCallback, useEffect, ReactNode 
 import { type LucideIcon } from 'lucide-react';
 import Cookies from 'js-cookie';
 import api from '@/lib/axios';
+import type { PluginPageInfo } from '@/lib/plugin-admin-kit';
+import type { LicenceInfo } from '@/components/PluginLicencePanel';
 
 // ─── Plugin slot types ────────────────────────────────────────────────────────
 
@@ -59,6 +61,10 @@ interface PluginContextType {
   fieldTypes: PluginFieldType[];
   enabledPluginIds: string[];
   isPluginEnabled: (pluginId: string) => boolean;
+  /** Admin pages of the plugins that are on (not yet filtered by access). */
+  adminPages: PluginPageInfo[];
+  /** Licence status of paid plugins (filled for admins only). */
+  licences: Array<{ pluginId: string; pluginName: string; licence: LicenceInfo }>;
   loadingPlugins: boolean;
   refreshPlugins: () => Promise<void>;
 }
@@ -70,6 +76,8 @@ const PluginContext = createContext<PluginContextType>({
   fieldTypes: [],
   enabledPluginIds: [],
   isPluginEnabled: () => false,
+  adminPages: [],
+  licences: [],
   loadingPlugins: true,
   refreshPlugins: async () => {},
 });
@@ -79,6 +87,8 @@ export const PluginProvider = ({ children }: { children: ReactNode }) => {
   const [dashboardWidgets, setDashboardWidgets] = useState<PluginDashboardWidget[]>([]);
   const [fieldTypes, setFieldTypes] = useState<PluginFieldType[]>([]);
   const [enabledPluginIds, setEnabledPluginIds] = useState<string[]>([]);
+  const [adminPages, setAdminPages] = useState<PluginPageInfo[]>([]);
+  const [licences, setLicences] = useState<PluginContextType['licences']>([]);
   const [loadingPlugins, setLoadingPlugins] = useState(true);
 
   const refreshPlugins = useCallback(async () => {
@@ -91,9 +101,12 @@ export const PluginProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       const res = await api.get('/plugins');
-      const plugins: Array<{ id: string; enabled: boolean }> = res.data?.plugins || [];
+      const plugins: Array<{ id: string; name: string; enabled: boolean; licence?: LicenceInfo | null; adminPages?: Array<Omit<PluginPageInfo, 'pluginId' | 'pluginName'>> }> = res.data?.plugins || [];
       const enabledIds = plugins.filter((p) => p.enabled).map((p) => p.id);
       setEnabledPluginIds(enabledIds);
+      setAdminPages(plugins.filter((p) => p.enabled).flatMap((p) =>
+        (p.adminPages ?? []).map((page) => ({ ...page, pluginId: p.id, pluginName: p.name }))));
+      setLicences(plugins.filter((p) => p.licence).map((p) => ({ pluginId: p.id, pluginName: p.name, licence: p.licence! })));
     } catch {
       // Unauthenticated or network error
     } finally {
@@ -125,6 +138,8 @@ export const PluginProvider = ({ children }: { children: ReactNode }) => {
         fieldTypes,
         enabledPluginIds,
         isPluginEnabled,
+        adminPages,
+        licences,
         loadingPlugins,
         refreshPlugins,
       }}

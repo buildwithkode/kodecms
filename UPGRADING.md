@@ -68,6 +68,22 @@ before npm. If you add a dependency with an install script, decide it with
 `allowScripts`) — the pre-push check fails until you do. Keep the list in the
 root `package.json`; npm ignores it in `backend/` and `frontend/`.
 
+## 1.12.0 (from 1.11.0)
+
+Three database migrations: plugin tables (`plugin_migrations`), plugin
+licences (`installed_plugins` licence columns) and site design
+(`settings.design`). `npx prisma migrate deploy` (or the Docker backend on
+start) applies them. Plugin `password` settings saved before the upgrade are
+encrypted the first time the server starts.
+
+**Action required**
+
+- **A content type named `design`** must be renamed before upgrading:
+  `/api/design` is now the built-in Site design endpoint.
+- **Site design** is a new module that only admins can open at first. To
+  let editors or custom roles change it, give them access under
+  **Users → Permissions**.
+
 ## 1.11.0 (from 1.10.0)
 
 **NodePress is now KodeCMS.** The upgrade command is `npx kodecms upgrade`

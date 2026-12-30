@@ -84,10 +84,14 @@ module.exports = async function createProject(name, opts = {}) {
   // ── Clone the latest release ───────────────────────────────────────────────
   // A release tag, not main: `upgrade` diffs the project's release against the
   // next one, so the project must start on a tag.
-  const release = latestRelease(REPO_URL);
-  if (!release) warn('No release tags found — using the main branch. `upgrade` will need --from later.');
-  info(`Cloning KodeCMS ${release || '(main)'} into ./${safeName} …`);
-  const branch = release ? `--branch ${release} ` : '';
+  // --ref picks a release tag or a branch instead (e.g. to try unreleased work).
+  const ref = typeof opts.ref === 'string' && opts.ref.trim() ? opts.ref.trim() : null;
+  if (ref && !/^[A-Za-z0-9._\/-]+$/.test(ref)) { warn(`"${ref}" is not a release or branch name.`); process.exit(1); }
+  const release = ref ? (/^v\d+\.\d+\.\d+$/.test(ref) ? ref : null) : latestRelease(REPO_URL);
+  if (!ref && !release) warn('No release tags found — using the main branch. `upgrade` will need --from later.');
+  if (ref && !release) warn(`Starting from the "${ref}" branch, not a release: \`upgrade\` will need --from later.`);
+  info(`Cloning KodeCMS ${ref || release || '(main)'} into ./${safeName} …`);
+  const branch = ref || release ? `--branch ${ref || release} ` : '';
   const cloneResult = run(`git clone --depth 1 ${branch}${REPO_URL} "${safeName}"`, process.cwd(), 'inherit');
   if (cloneResult.status !== 0) {
     warn('Clone failed. Check your internet connection or the repository URL.');
@@ -140,7 +144,7 @@ module.exports = async function createProject(name, opts = {}) {
   // ── Record the release (read by `upgrade`) ─────────────────────────────────
   const project = {
     version: release ? release.slice(1) : null,
-    ref: release || 'main',
+    ref: ref || release || 'main',
     repository: REPO_URL,
     skip: skipList({ docker: useDocker, sentry: useSentry }),
   };
@@ -274,7 +278,7 @@ module.exports = async function createProject(name, opts = {}) {
   // ── First commit — `upgrade` needs a clean tree to start from ──────────────
   // .gitignore keeps the generated .env files and node_modules out.
   run('git add -A', projectDir);
-  const commit = run(`git commit -q -m "Create KodeCMS project (${release || 'main'})"`, projectDir);
+  const commit = run(`git commit -q -m "Create KodeCMS project (${ref || release || 'main'})"`, projectDir);
   if (commit.status === 0) ok('First commit created');
   else warn('Could not create the first commit (is git user.name/user.email set?) — commit the project yourself before upgrading.');
 

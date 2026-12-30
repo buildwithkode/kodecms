@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { PluginManifest } from '../../plugin/plugin-sdk';
 
 export const WordCountManifest: PluginManifest = {
@@ -32,4 +33,6 @@ export const WordCountManifest: PluginManifest = {
     wordsPerMinute: 200,
     targetField: 'content',
   },
+  adminPages: [{ path: '', label: 'Reading time', icon: 'Timer', script: 'admin/reading-time.js' }],
+  adminDir: path.join(__dirname),
 };

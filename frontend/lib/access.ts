@@ -13,7 +13,7 @@ export interface UserAccess {
   content: Record<string, string[]>;
 }
 
-interface AccessUser {
+export interface AccessUser {
   role?: string | null;
   access?: UserAccess | null;
 }
@@ -43,6 +43,7 @@ const PATH_MODULES: Array<[string, string]> = [
   ['/users', 'users'],
   ['/brand', 'brand'],
   ['/consent', 'consent'],
+  ['/design', 'design'],
   ['/languages', 'languages'],
   ['/server-settings', 'server_settings'],
   ['/import', 'import'],

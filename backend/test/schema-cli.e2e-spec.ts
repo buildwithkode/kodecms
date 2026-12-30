@@ -36,7 +36,6 @@ describe('Schema as code (e2e)', () => {
     await cleanDatabase(app);
     adminToken = await registerAdmin(app);
     auth = { Authorization: `Bearer ${adminToken}` };
-    await app.listen(0, '127.0.0.1');
     const { port } = app.getHttpServer().address() as AddressInfo;
     const server = app.getHttpServer();
 

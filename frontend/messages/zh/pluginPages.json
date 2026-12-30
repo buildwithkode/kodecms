@@ -1,0 +1,7 @@
+{
+  "notFound": "找不到页面",
+  "notFoundHint": "此插件页面不存在，或其插件已关闭。",
+  "noAccess": "无权访问",
+  "noAccessHint": "你的角色无法打开此页面。如有需要，请联系管理员。",
+  "loadFailed": "无法加载此页面"
+}

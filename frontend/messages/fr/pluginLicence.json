@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "Sous licence",
+    "expiring": "La licence se termine bientôt",
+    "trial": "Essai gratuit",
+    "expired": "Licence nécessaire",
+    "invalid": "Licence non valide",
+    "unverified": "Licence pas encore vérifiée"
+  },
+  "expires": "Se termine le {date}",
+  "stillWorks": "L'extension continue de fonctionner ; seules les mises à jour sont suspendues.",
+  "lastError": "Dernière vérification échouée : {reason}",
+  "enterKey": "Saisir la clé de licence",
+  "changeKey": "Changer la clé",
+  "checkNow": "Vérifier maintenant",
+  "removeKey": "Retirer la clé",
+  "buy": "Acheter une licence",
+  "dialogTitle": "Clé de licence pour {name}",
+  "dialogHint": "Collez la clé reçue par e-mail lors de l'achat. Elle est vérifiée auprès du vendeur et stockée chiffrée.",
+  "keyLabel": "Clé de licence",
+  "cancel": "Annuler",
+  "save": "Enregistrer la clé",
+  "saved": "Clé de licence enregistrée",
+  "removed": "Clé de licence retirée",
+  "checked": "Licence vérifiée",
+  "notChecked": "Enregistrée, mais impossible de la vérifier : {reason}",
+  "failed": "Impossible de mettre à jour la licence",
+  "banner": "{name} : {message}",
+  "bannerAction": "Gérer les licences",
+  "bannerDismiss": "Masquer"
+}

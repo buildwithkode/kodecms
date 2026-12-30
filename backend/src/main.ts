@@ -30,7 +30,9 @@ import cookieParser from 'cookie-parser';
 import { parseQueryString } from './common/query-parser';
 import { AppModule } from './app.module';
 import { SentryExceptionFilter } from './common/sentry-exception.filter';
-import { corsOrigin } from './common/cors-origin';
+import { corsOptionsDelegate } from './common/cors-origin';
+import { PluginRouteOwners } from './plugin/plugin-enabled.guard';
+import { PluginRegistry } from './plugin/plugin.registry';
 import { recordBootFailure } from './plugin/plugin-loader';
 import { PluginService } from './plugin/plugin.service';
 import { setupContentDocs } from './openapi/openapi.setup';
@@ -116,12 +118,9 @@ async function bootstrap() {
   // ─── CORS ──────────────────────────────────────────────────────────────────
   // CORS_ORIGIN is now required — validated by env.ts at startup.
   // Supports comma-separated origins: "https://app.com,https://staging.app.com"
-  app.enableCors({
-    origin: corsOrigin,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
-    credentials: true,
-  });
+  // Plugin routes marked `browserApi` (e.g. a shop's cart) are open to every
+  // website, without cookies — see corsOptionsDelegate().
+  app.enableCors(corsOptionsDelegate(() => app.get(PluginRouteOwners).browserApiPrefixes(app.get(PluginRegistry))) as any);
 
   app.use(cookieParser());
   app.setGlobalPrefix('api');

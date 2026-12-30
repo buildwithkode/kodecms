@@ -9,10 +9,11 @@ import { SiteTransferController } from './site-transfer.controller';
 import { SiteExtrasService } from './site-extras.service';
 import { SeoModule } from '../seo/seo.module';
 import { ConsentModule } from '../consent/consent.module';
+import { DesignModule } from '../design/design.module';
 import { SiteTransferService } from './site-transfer.service';
 
 @Module({
-  imports: [ApiKeysModule, ContentTypeModule, EntriesModule, FormsModule, ComponentsModule, ServerSettingsModule, SeoModule, ConsentModule], // ApiKeysModule: FullAccessKeyOrJwtGuard
+  imports: [ApiKeysModule, ContentTypeModule, EntriesModule, FormsModule, ComponentsModule, ServerSettingsModule, SeoModule, ConsentModule, DesignModule], // ApiKeysModule: FullAccessKeyOrJwtGuard
   controllers: [SiteTransferController],
   providers: [SiteTransferService, SiteExtrasService],
 })

@@ -46,7 +46,7 @@ describe('Plugin uploads (e2e)', () => {
     (env as any).PLUGIN_TRUSTED_KEYS = publisher.pub;
     app = await createTestApp();
     await cleanDatabase(app);
-    await app.get(PrismaService).installedPlugin.deleteMany({ where: { id: { in: ['hello', 'crashy'] } } });
+    await app.get(PrismaService).installedPlugin.deleteMany({ where: { id: { in: ['hello', 'crashy', 'opencors'] } } });
     token = await registerAdmin(app);
     editorToken = (await inviteUser(app, token, 'editor@test.com', 'editor')).token;
   });
@@ -191,6 +191,19 @@ describe('Plugin uploads (e2e)', () => {
     } finally {
       (env as any).PLUGIN_UPLOADS = 'signed';
     }
+  });
+
+  it("an uploaded plugin's browserApi routes answer any website; its other routes don't", async () => {
+    await upload(pluginZip({ id: 'opencors', signWith: publisher.privateKey, codeManifest: { browserApi: ['plug-opencors'] } })).expect(201);
+    await restart();
+    await toggle('opencors', true).expect(200);
+    const open = await http().get('/api/plug-opencors').set('Origin', 'https://shop.example.test').expect(200);
+    expect(open.headers['access-control-allow-origin']).toBe('*');
+    const closed = await http().get('/api/health').set('Origin', 'https://shop.example.test');
+    expect(closed.headers['access-control-allow-origin']).toBeUndefined();
+
+    await toggle('opencors', false).expect(200);
+    await http().delete('/api/plugins/packages/opencors').set('Authorization', `Bearer ${token}`).expect(200);
   });
 
   it('restart answers 202, then exits the process', async () => {

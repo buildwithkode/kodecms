@@ -1,0 +1,31 @@
+{
+  "state": {
+    "valid": "Gelicentieerd",
+    "expiring": "Licentie loopt binnenkort af",
+    "trial": "Gratis proefperiode",
+    "expired": "Licentie nodig",
+    "invalid": "Licentie niet geldig",
+    "unverified": "Licentie nog niet gecontroleerd"
+  },
+  "expires": "Loopt af op {date}",
+  "stillWorks": "De plugin blijft werken; alleen updates zijn gepauzeerd.",
+  "lastError": "Laatste controle mislukt: {reason}",
+  "enterKey": "Licentiesleutel invoeren",
+  "changeKey": "Sleutel wijzigen",
+  "checkNow": "Nu controleren",
+  "removeKey": "Sleutel verwijderen",
+  "buy": "Licentie kopen",
+  "dialogTitle": "Licentiesleutel voor {name}",
+  "dialogHint": "Plak de sleutel uit je aankoopmail. Hij wordt bij de verkoper gecontroleerd en versleuteld opgeslagen.",
+  "keyLabel": "Licentiesleutel",
+  "cancel": "Annuleren",
+  "save": "Sleutel opslaan",
+  "saved": "Licentiesleutel opgeslagen",
+  "removed": "Licentiesleutel verwijderd",
+  "checked": "Licentie gecontroleerd",
+  "notChecked": "Opgeslagen, maar kon niet worden gecontroleerd: {reason}",
+  "failed": "De licentie kon niet worden bijgewerkt",
+  "banner": "{name}: {message}",
+  "bannerAction": "Licenties beheren",
+  "bannerDismiss": "Verbergen"
+}

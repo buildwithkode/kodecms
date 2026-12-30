@@ -1,3 +1,4 @@
+import { open } from '../common/secret-box';
 import { Controller, Get, Global, Injectable, Module, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PluginRegistry, PluginManifest, compatibilityProblem } from './plugin.registry';
@@ -237,7 +238,11 @@ describe('Plugin SDK', () => {
 
       await svc.updatePluginConfig('pay', { apiKey: SECRET_MASK, mode: 'test' });
       expect(registry.getConfig('pay')).toEqual({ apiKey: 'sk_live_123', mode: 'test' });
-      expect(prisma.installedPlugin.upsert.mock.calls[0][0].update.config.apiKey).toBe('sk_live_123');
+      // Stored sealed (never the plain key); it still opens to the same value.
+      const stored = prisma.installedPlugin.upsert.mock.calls[0][0].update.config.apiKey;
+      expect(stored).toMatch(/^enc:v1:/);
+      expect(open(stored)).toBe('sk_live_123');
+      expect(JSON.stringify(prisma.installedPlugin.upsert.mock.calls)).not.toContain('sk_live_123');
       expect(JSON.stringify(audit.log.mock.calls)).not.toContain('sk_live_123');
       expect(audit.log.mock.calls[0][4]).toEqual({ id: 'pay', changedKeys: ['mode'] });
 

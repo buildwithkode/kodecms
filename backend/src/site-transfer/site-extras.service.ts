@@ -16,6 +16,7 @@ import { BASE_ROLES, isBuiltInRole } from '../roles/roles.constants';
 import { ServerSettingsService } from '../server-settings/server-settings.service';
 import { rewriteBaseUrl } from './site-bundle';
 import { SeoSettingsService, normalizeSeoSettings, EMPTY_SEO_SETTINGS } from '../seo/seo-settings';
+import { DesignSettingsService, normalizeDesignSettings, DEFAULT_DESIGN } from '../design/design-settings';
 import { ConsentSettingsService, normalizeConsentSettings, DEFAULT_CONSENT } from '../consent/consent-settings';
 
 export interface ExtraCounts { total: number; toCreate: number; toUpdate: number; toSkip: number }
@@ -24,7 +25,7 @@ export interface ExtraWritten { created: number; updated: number; skipped: numbe
 export interface ExtraNote { code: string; count?: number; list?: string; message: string }
 
 export const EXTRA_SECTIONS = [
-  'brand', 'settings', 'seo', 'consent', 'roles', 'permissions', 'roleAccess', 'users', 'mediaFolders', 'media',
+  'brand', 'settings', 'seo', 'consent', 'design', 'roles', 'permissions', 'roleAccess', 'users', 'mediaFolders', 'media',
   'plugins', 'pluginPackages', 'releases', 'formSubmissions', 'entryVersions', 'schemaVersions', 'auditLog',
 ] as const;
 export type ExtraSection = (typeof EXTRA_SECTIONS)[number];
@@ -82,11 +83,12 @@ export class SiteExtrasService {
     private readonly cache: AppCacheService,
     private readonly seo: SeoSettingsService,
     private readonly consent: ConsentSettingsService,
+    private readonly design: DesignSettingsService,
   ) {}
 
   async export() {
     // Independent reads run side by side (see SiteTransferService.export).
-    const [users, b, folders, media, packages, installed, releases, forms, submissions, versions, types, schemaVersions, components, audit, settings, roles, permissions, roleAccess, seo, consent] = await Promise.all([
+    const [users, b, folders, media, packages, installed, releases, forms, submissions, versions, types, schemaVersions, components, audit, settings, roles, permissions, roleAccess, seo, consent, design] = await Promise.all([
       this.prisma.user.findMany({ orderBy: { id: 'asc' }, select: { id: true, email: true, name: true, role: true, createdAt: true } }),
       this.brand.get(),
       this.prisma.mediaFolder.findMany({ select: { id: true, name: true, parentId: true } }),
@@ -110,6 +112,7 @@ export class SiteExtrasService {
       this.prisma.roleAccess.findMany({ orderBy: [{ role: 'asc' }, { module: 'asc' }], select: { role: true, module: true, level: true } }),
       this.seo.context().then((c) => c.settings),
       this.consent.get().then(({ version, ...rest }) => rest),
+      this.design.get(),
     ]);
     const emailOf = new Map(users.map((u) => [u.id, u.email]));
     const by = (id: number | null) => (id == null ? null : emailOf.get(id) ?? null);
@@ -131,6 +134,7 @@ export class SiteExtrasService {
       settings,
       seo,
       consent,
+      design,
       roles,
       permissions,
       roleAccess,
@@ -232,6 +236,25 @@ export class SiteExtrasService {
         if (incoming.enabled === true) notes.push({ code: 'consentScript', message: 'Cookie consent is on: include the banner script on the new site (Settings → Cookie consent shows the tag).' });
       } catch (err: any) {
         bad('consent', err?.response?.message ?? err.message);
+      }
+    }
+
+    // ── Site design (logo, colours, fonts, layout); the logo link follows the site address ──
+    if (bundle.design !== undefined && bundle.design !== null) {
+      try {
+        const next = normalizeDesignSettings(bundle.design, DEFAULT_DESIGN);
+        const current = await this.design.get();
+        const c = section('design');
+        c.total = 1;
+        const untouched = JSON.stringify(current) === JSON.stringify(DEFAULT_DESIGN);
+        if (overwrite || untouched) {
+          c.toUpdate = 1;
+          steps.push(['design', async () => {
+            await this.design.replace({ ...next, logoUrl: next.logoUrl == null ? null : rewrite(next.logoUrl) });
+          }]);
+        } else c.toSkip = 1;
+      } catch (err: any) {
+        bad('design', err?.response?.message ?? err.message);
       }
     }
 
