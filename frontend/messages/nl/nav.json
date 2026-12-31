@@ -42,6 +42,7 @@
   "openMenu": "Navigatiemenu openen",
   "closeMenu": "Zijbalk sluiten",
   "profile": "Profiel",
+  "sendFeedback": "Feedback geven",
   "accountMenu": "Accountmenu",
   "onlineNow": "Nu online",
   "onlineButton": "{count, plural, one {# andere persoon online} other {# andere mensen online}}",

@@ -42,6 +42,7 @@
   "openMenu": "Navigation öffnen",
   "closeMenu": "Seitenleiste schließen",
   "profile": "Profil",
+  "sendFeedback": "Feedback senden",
   "accountMenu": "Kontomenü",
   "onlineNow": "Gerade online",
   "onlineButton": "{count, plural, one {# weitere Person online} other {# weitere Personen online}}",

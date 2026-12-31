@@ -42,6 +42,7 @@
   "openMenu": "打开导航菜单",
   "closeMenu": "关闭侧边栏",
   "profile": "个人资料",
+  "sendFeedback": "发送反馈",
   "accountMenu": "账户菜单",
   "onlineNow": "当前在线",
   "onlineButton": "{count, plural, other {另有 # 人在线}}",

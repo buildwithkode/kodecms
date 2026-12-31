@@ -28,17 +28,6 @@
       "tags": ["seo"],
       "pricing": "free",
       "bundled": true
-    },
-    {
-      "id": "ecommerce-pro",
-      "name": "KodeCommerce",
-      "description": "Commercial headless e-commerce for KodeCMS: catalog, orders, payments (Razorpay, Stripe, LemonSqueezy), promotions and licensing. Sold separately — see the homepage to buy a licence.",
-      "author": "BuildWithKode",
-      "homepage": "https://kodecms.buildwithkode.com/ecommerce-pro",
-      "license": "Commercial",
-      "nodepress": "^1.6.0",
-      "tags": ["commerce", "payments"],
-      "pricing": "paid"
     }
   ]
 }

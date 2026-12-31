@@ -42,6 +42,7 @@
   "openMenu": "Ouvrir le menu",
   "closeMenu": "Fermer le menu",
   "profile": "Profil",
+  "sendFeedback": "Envoyer un avis",
   "accountMenu": "Menu du compte",
   "onlineNow": "En ligne",
   "onlineButton": "{count, plural, one {# autre personne en ligne} other {# autres personnes en ligne}}",

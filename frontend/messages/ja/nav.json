@@ -42,6 +42,7 @@
   "openMenu": "ナビゲーションメニューを開く",
   "closeMenu": "サイドバーを閉じる",
   "profile": "プロフィール",
+  "sendFeedback": "フィードバックを送る",
   "accountMenu": "アカウントメニュー",
   "onlineNow": "オンライン中",
   "onlineButton": "{count, plural, other {ほかに#人がオンライン}}",

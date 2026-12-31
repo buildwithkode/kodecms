@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, ShieldAlert, UserRound } from 'lucide-react';
+import { LogOut, MessageSquare, ShieldAlert, UserRound } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { useAuth } from '@/context/AuthContext';
 import { displayName, initials } from '@/lib/user-display';
@@ -10,6 +10,9 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
+
+/** Where admins send feedback on KodeCMS itself (public GitHub Discussions). */
+const FEEDBACK_URL = 'https://github.com/buildwithkode/kodecms/discussions';
 
 /**
  * Avatar in the top bar: who you are, your profile, sign out.
@@ -67,6 +70,12 @@ export function UserMenu({ onSignOut }: { onSignOut: () => void }) {
         <DropdownMenuItem asChild><Link href="/profile" className="gap-2 text-sm">
           <UserRound className="h-4 w-4" /> {t('profile')}
         </Link></DropdownMenuItem>
+        {/* Admins only: a client's editors shouldn't be sent to the product's GitHub */}
+        {user.role === 'admin' && (
+          <DropdownMenuItem asChild><a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="gap-2 text-sm">
+            <MessageSquare className="h-4 w-4" /> {t('sendFeedback')}
+          </a></DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem className="gap-2 text-sm text-destructive focus:text-destructive" onSelect={onSignOut}>
           <LogOut className="h-4 w-4" /> {t('signOut')}

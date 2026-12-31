@@ -42,6 +42,7 @@
   "openMenu": "Abrir menu de navegação",
   "closeMenu": "Fechar barra lateral",
   "profile": "Perfil",
+  "sendFeedback": "Enviar feedback",
   "accountMenu": "Menu da conta",
   "onlineNow": "Online agora",
   "onlineButton": "{count, plural, one {# outra pessoa online} other {# outras pessoas online}}",

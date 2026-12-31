@@ -17,11 +17,8 @@ describe('parseRegistry', () => {
     const doc = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../plugins-registry.json'), 'utf8'));
     const { plugins, skipped } = parseRegistry(doc);
     expect(skipped).toEqual([]);
-    expect(plugins.map((p) => p.id)).toEqual(['word-count', 'seo-analyzer', 'ecommerce-pro']);
+    expect(plugins.map((p) => p.id)).toEqual(['word-count', 'seo-analyzer']);
     expect(plugins.filter((p) => p.bundled).map((p) => p.id)).toEqual(['word-count', 'seo-analyzer']);
-    const paid = plugins.find((p) => p.pricing === 'paid')!;
-    expect(paid.latest?.downloadUrl).toBeUndefined();
-    expect(paid.homepage).toMatch(/^https:\/\//);
   });
 
   it('applies defaults and lowercases the sha256', () => {
