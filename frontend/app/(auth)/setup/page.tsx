@@ -138,7 +138,7 @@ export default function SetupPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center mx-auto mb-4">
-            <span className="text-white text-xl font-extrabold">N</span>
+            <span className="text-white text-xl font-extrabold">K</span>
           </div>
           <h1 className="text-xl font-bold text-white">
             {done ? t('setup.completeTitle') : step === 'email' ? t('setup.emailStep.title') : step === 'storage' ? t('setup.storageStep.title') : t('setup.title')}

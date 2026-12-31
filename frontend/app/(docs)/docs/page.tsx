@@ -221,7 +221,7 @@ export default function DocsPage() {
           <div className="flex items-center gap-3">
             <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 group">
               <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground text-xs font-extrabold">N</span>
+                <span className="text-primary-foreground text-xs font-extrabold">K</span>
               </div>
               <span className="font-semibold text-sm group-hover:text-primary transition-colors">KodeCMS</span>
             </a>
