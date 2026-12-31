@@ -67,7 +67,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
 
-    document.title = `${brand.brandName} CMS`;
+    document.title = /cms$/i.test(brand.brandName.trim()) ? brand.brandName : `${brand.brandName} CMS`;
     root.style.setProperty('--brand', brand.brandColor);
 
     // Button colour → --primary (+ readable text via --primary-foreground).

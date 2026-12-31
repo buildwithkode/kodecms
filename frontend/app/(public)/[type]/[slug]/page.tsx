@@ -31,7 +31,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const image = entry.seo?.image || entry.data?.featured_image || entry.data?.image || undefined;
 
   return {
-    title: `${title} | KodeCMS CMS`,
+    title: `${title} | KodeCMS`,
     description,
     robots: entry.seo?.noIndex ? 'noindex, nofollow' : 'index, follow',
     alternates: { canonical: `/${params.type}/${params.slug}` },
