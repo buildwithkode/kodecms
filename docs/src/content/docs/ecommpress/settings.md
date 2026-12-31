@@ -42,6 +42,15 @@ The tools only **read**. The assistant can't ship, refund or cancel an order, or
 
 **Licence:** a new store gets a 14-day free trial with no card. An admin enters the licence key under **Plugins**. **The shop never stops selling** because of the licence: after the trial, or if a licence ends, the admin only shows a reminder and updates stop.
 
+**Moving to a new website:** a key has as many seats as its plan has sites (Starter 1, Pro 5, Agency unlimited). To use it on a new website, free the old site's seat first.
+
+| Situation | What to do |
+|---|---|
+| The old shop still opens | In the old admin, open **Plugins → KodeCommerce → Licence** and press **Remove key**. The seat is free at once; paste the key into the new site. |
+| The old shop is gone | You can't press Remove key, so the seat stays taken and the new site says every seat is used. Email support with the key's last 4 characters and the old site's name, and we free the seat. Then activate the key on the new site. |
+
+**Example.** A Starter shop's server is deleted and the owner rebuilds it on a new host. They email support, the old seat is freed within a working day, and the same key activates on the new shop. Nothing new to buy, the renewal date stays the same, and the plan stays Starter.
+
 ## Plans and prices
 
 | Plan | Sites | Per year | India, per year | What's added |
@@ -54,7 +63,7 @@ The tools only **read**. The assistant can't ship, refund or cancel an order, or
 - Every store feature is in every plan, including subscriptions, downloads, gift cards, reviews, returns, stock locations and other currencies. Plans differ by sites and support.
 - Renewals cost the same as the first year, and KodeCommerce never takes a cut of your sales.
 - Indian prices are before GST: 18% GST is added at checkout, so Starter comes to ₹11,799 a year. Other prices already include any tax the buyer owes.
-- **Launch offer:** 25% off the first year for the first 100 buyers.
+- **Launch offer:** 50% off the first year with the code `LAUNCH50`, plus free setup of one store. For the first 50 buyers, until the offer's end date. Renewals are at the normal price.
 - **Done-for-you setup:** $299 / ₹14,999 once. We install the store, connect payments, set tax and shipping, and import your products.
 
 **Example.** An Indian shop selling ₹50,000 a month pays about ₹36,000 a year on Shopify Basic, counting the plan and the 2% fee on Razorpay payments. On KodeCommerce Starter it pays ₹9,999 + GST (₹11,799) a year plus its own hosting (about ₹6,000–12,000 for a small server), with no cut of sales.
