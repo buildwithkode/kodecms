@@ -1,6 +1,6 @@
 {
   "name": "nodepress",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "KodeCMS — self-hosted headless CMS (NestJS + Next.js)",
   "private": true,
   "license": "MIT",

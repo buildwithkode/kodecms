@@ -10,6 +10,29 @@ KodeCMS uses [Semantic Versioning](https://semver.org/):
 
 ---
 
+## [1.12.1] — 2026-12-31
+
+A small update for the public beta: fixes for new installs, a security update and a way to send feedback.
+
+**Upgrading:** run `npx kodecms upgrade`, then `npx prisma migrate deploy` (one small migration, which only touches a brand-new install with no accounts yet).
+
+### Added
+
+- **Send feedback** in the account menu (top-right avatar) opens KodeCMS's GitHub Discussions. Admins only, so a client's editors aren't sent to the product's GitHub.
+
+### Fixed
+
+- **New installs show KodeCMS.** A fresh database started with the old brand name NodePress. The new migration renames it only while no account exists, so a site that chose its name keeps it.
+- **Tab titles no longer say "KodeCMS CMS".** " CMS" is added after the brand only when the brand doesn't already end in "CMS"; the public pages and the default title say KodeCMS.
+
+### Changed
+
+- **Plugins → Browse lists the free plugins** (Word Count, SEO Analyzer) for now.
+
+### Security
+
+- **ws updated** to 8.23.4 (Socket.io's WebSocket server) and 7.5.16, for four new advisories about WebSocket frame parsing and memory use. The 8.21.3 copy pinned by the GraphQL library runs no WebSocket server, since GraphQL subscriptions are off.
+
 ## [1.12.0] — 2026-12-31
 
 **Plugins can now be full products.** A plugin can keep its own tables, add screens to the admin, sell itself with a free trial and a licence key, open public routes to websites, and use the core's services through the plugin SDK, all as an uploaded zip. Also new: **Site design** (logo, colours, fonts, buttons, header and footer for your website) and a **section library** of ready-made page sections.
