@@ -46,17 +46,18 @@ The tools only **read**. The assistant can't ship, refund or cancel an order, or
 
 | Plan | Sites | Per year | India, per year | What's added |
 |---|---|---|---|---|
-| **Starter** | 1 | $249 | ₹9,999 | Every store feature, updates, email support |
-| **Pro** | 5 | $599 | ₹24,999 | Plus priority support (a reply within 1 working day) and courier connections when ready |
-| **Agency** | Unlimited | $1,199 | ₹49,999 | Plus a direct line for urgent issues and your own name on checkout when ready |
+| **Starter** | 1 | $249 | ₹9,999 + GST | Every store feature, updates, email support |
+| **Pro** | 5 | $599 | ₹24,999 + GST | Plus priority support (a reply within 1 working day) and courier connections when ready |
+| **Agency** | Unlimited | $1,199 | ₹49,999 + GST | Plus a direct line for urgent issues and your own name on checkout when ready |
 | **Free trial** | — | 14 days, no card | — | Everything |
 
 - Every store feature is in every plan, including subscriptions, downloads, gift cards, reviews, returns, stock locations and other currencies. Plans differ by sites and support.
 - Renewals cost the same as the first year, and KodeCommerce never takes a cut of your sales.
+- Indian prices are before GST: 18% GST is added at checkout, so Starter comes to ₹11,799 a year. Other prices already include any tax the buyer owes.
 - **Launch offer:** 25% off the first year for the first 100 buyers.
 - **Done-for-you setup:** $299 / ₹14,999 once. We install the store, connect payments, set tax and shipping, and import your products.
 
-**Example.** An Indian shop selling ₹50,000 a month pays about ₹36,000 a year on Shopify Basic, counting the plan and the 2% fee on Razorpay payments. On KodeCommerce Starter it pays ₹9,999 a year plus its own hosting (about ₹6,000–12,000 for a small server), with no cut of sales.
+**Example.** An Indian shop selling ₹50,000 a month pays about ₹36,000 a year on Shopify Basic, counting the plan and the 2% fee on Razorpay payments. On KodeCommerce Starter it pays ₹9,999 + GST (₹11,799) a year plus its own hosting (about ₹6,000–12,000 for a small server), with no cut of sales.
 
 ## All settings
 
