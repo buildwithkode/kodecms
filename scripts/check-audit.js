@@ -35,9 +35,17 @@ const REVIEWED = {
   // engine.io, which has its own patched ws 8.23+. The 8.21.3 copy is pinned exactly by
   // @nestjs/graphql for GraphQL subscriptions, which KodeCMS never enables, and is otherwise only
   // used by socket.io-client/socket.io-adapter as a client or for constants. npm can't override an
-  // exact pin here (it drops ws). subscriptions-transport-ws gets 7.5.14 through overrides.
+  // exact pin here (it drops ws). subscriptions-transport-ws gets 7.5.16 through overrides.
   // Remove once @nestjs/graphql ships ws >= 8.23.
   'GHSA-37g9-w4hg-h9qr': 'ws pong flood: patched in the Socket.io server; the 8.21.3 copy runs no WebSocket server (GraphQL subscriptions are off)',
+  // Four more ws frame-parsing / memory advisories (fixed in 8.23.4 / 7.5.16). The Socket.io
+  // server's ws and subscriptions-transport-ws's copy are on the fixed versions; only the same
+  // exactly-pinned 8.21.3 copy is left, and it never parses frames from the network for the same
+  // reason. Remove with the entry above.
+  'GHSA-rx28-c24h-x234': 'ws retained buffers: patched in the Socket.io server; the 8.21.3 copy runs no WebSocket server',
+  'GHSA-w7p6-25gg-jppr': 'ws frame TypeError: patched in the Socket.io server; the 8.21.3 copy runs no WebSocket server',
+  'GHSA-8862-65x6-997w': 'ws decompression: patched in the Socket.io server; the 8.21.3 copy runs no WebSocket server',
+  'GHSA-25qv-j4h4-x525': 'ws event-loop blocking: patched in the Socket.io server; the 8.21.3 copy runs no WebSocket server',
 };
 
 const DIR = process.argv[2] ? path.resolve(process.argv[2]) : ROOT;
